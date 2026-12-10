@@ -4,8 +4,8 @@
   "description": "See more. Feel more. AI Smart Glasses Companion",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#18271F",
-  "theme_color": "#101312",
+  "background_color": "#F6F7F9",
+  "theme_color": "#F6F7F9",
   "icons": [
     {
       "src": "./assets/icon-192.png",
