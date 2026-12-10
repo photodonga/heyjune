@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HeyJune">
-<meta name="theme-color" content="#101312">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
@@ -16,18 +16,19 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
   /* =========================================================================
-     HeyJune Companion App — Native iOS Minimal Design System
+     HeyJune Black Edition — Native Companion App Design System
      ========================================================================= */
   :root {
-    --bg: #101312;
-    --bg-outer: #080A09;
-    --surface: #181C1A;
-    --surface-hover: #202523;
-    --border: rgba(247, 245, 236, 0.08);
+    --bg: #000000;
+    --bg-outer: #000000;
+    --surface: #111111;
+    --surface-2: #181818;
+    --surface-hover: #1E1E1E;
+    --border: #292929;
     --yellow: #F5D76E;
-    --ivory: #F7F5EC;
-    --gray: #8E938E;
-    --green: #A8C878;
+    --ivory: #F5F5F5;
+    --gray: #999999;
+    --green: #7EC889;
     --danger: #E26D5C;
     --tab-h: 64px;
     --safe-b: env(safe-area-inset-bottom, 0px);
@@ -229,7 +230,7 @@
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
     position: absolute; inset: 0; border-radius: 28px;
-    background: #2C322F; transition: background .2s; cursor: pointer;
+    background: #292929; transition: background .2s; cursor: pointer;
   }
   .slider::before {
     content: ""; position: absolute; left: 3px; top: 3px;
@@ -237,68 +238,88 @@
     background: var(--ivory); transition: transform .2s;
   }
   .switch input:checked + .slider { background: var(--yellow); }
-  .switch input:checked + .slider::before { transform: translateX(20px); background: #101312; }
+  .switch input:checked + .slider::before { transform: translateX(20px); background: #000000; }
 
   /* =========================================================================
-     TAB 1: HOME
+     TAB 1: HOME (Black Edition Dashboard)
      ========================================================================= */
-  .device-block {
-    padding: 16px 0 20px;
-    border-bottom: 1px solid var(--border);
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 32px; padding: 0 11px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 500; color: var(--gray); cursor: pointer;
+  }
+  .device-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 16px;
   }
   .device-head {
     display: flex; align-items: center; justify-content: space-between;
-    min-height: 48px; cursor: pointer;
+    min-height: 44px; cursor: pointer;
   }
   .device-title-wrap { display: flex; align-items: center; gap: 10px; }
-  .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gray); flex-shrink: 0; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray); flex-shrink: 0; }
   .status-dot.ok { background: var(--green); }
   .status-dot.err { background: var(--danger); }
-  .device-name { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .device-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: var(--ivory); }
   .device-state { font-size: 13px; color: var(--gray); margin-top: 2px; }
 
   .device-metrics {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-    margin-top: 18px; padding-top: 14px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 14px; padding-top: 14px;
     border-top: 1px solid var(--border);
   }
-  .metric-item {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 14px; color: var(--ivory); padding-right: 12px;
+  .metric-box {
+    background: var(--surface-2); border-radius: 10px; padding: 10px;
   }
-  .metric-item + .metric-item {
-    padding-left: 16px; border-left: 1px solid var(--border);
-  }
-  .metric-item svg { width: 18px; height: 18px; stroke: var(--gray); fill: none; stroke-width: 1.7; flex-shrink: 0; }
-  .metric-item.ok svg { stroke: var(--green); }
+  .metric-box small { display: block; font-size: 11px; color: var(--gray); margin-bottom: 3px; }
+  .metric-box strong { display: block; font-size: 13px; font-weight: 600; color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .offline-notice {
-    margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
     font-size: 13px; color: var(--gray);
   }
 
-  .home-actions {
-    display: flex; flex-direction: column; gap: 10px;
-    padding: 20px 0 22px;
-    border-bottom: 1px solid var(--border);
+  .action-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 18px;
   }
+  .action-tile {
+    min-height: 76px; padding: 14px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ivory);
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
+    font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .action-tile.primary { background: var(--yellow); color: #000000; border-color: var(--yellow); }
+  .action-tile:active { opacity: .86; }
+  .action-tile svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  .shortcut-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .shortcut-btn {
+    min-height: 48px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ivory);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+  }
+  .shortcut-btn:active { background: var(--surface-2); }
+  .shortcut-btn svg { width: 18px; height: 18px; stroke: var(--yellow); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
   .recent-head {
     display: flex; align-items: center; justify-content: space-between;
-    min-height: 44px; margin-top: 14px; cursor: pointer;
+    min-height: 40px; margin-bottom: 8px; cursor: pointer;
   }
-  .recent-head-left {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 15px; font-weight: 600; color: var(--ivory);
-  }
-  .recent-head-left svg { width: 18px; height: 18px; stroke: var(--ivory); fill: none; stroke-width: 1.8; }
+  .recent-head span { font-size: 14px; font-weight: 600; color: var(--ivory); }
   .recent-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    margin-top: 8px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    margin-bottom: 18px;
   }
   .thumb-btn {
-    position: relative; aspect-ratio: 1 / 1; border-radius: 12px;
-    overflow: hidden; border: none; padding: 0; background: var(--surface);
+    position: relative; aspect-ratio: 1 / 1; border-radius: 10px;
+    overflow: hidden; border: 1px solid var(--border); padding: 0; background: var(--surface);
     cursor: pointer;
   }
   .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -316,7 +337,7 @@
     background: transparent; color: var(--gray);
     font-size: 13px; font-weight: 600; cursor: pointer;
   }
-  .seg-btn.active { background: #262C29; color: var(--ivory); }
+  .seg-btn.active { background: var(--surface-2); color: var(--ivory); border: 1px solid var(--border); }
 
   .date-header {
     display: flex; align-items: baseline; justify-content: space-between;
@@ -440,7 +461,7 @@
   /* Camera Viewfinder */
   .cam-stage {
     flex: 1; display: flex; align-items: center; justify-content: center;
-    background: #080A09; position: relative; overflow: hidden;
+    background: #000000; position: relative; overflow: hidden;
   }
   .cam-stage img { width: 100%; height: 100%; object-fit: contain; display: none; }
   .cam-placeholder { color: var(--gray); font-size: 14px; text-align: center; padding: 24px; }
@@ -486,15 +507,29 @@
   .toast {
     position: absolute; left: 20px; right: 20px; bottom: calc(var(--tab-h) + var(--safe-b) + 14px);
     z-index: 80; padding: 12px 16px; border-radius: 12px;
-    background: #232926; color: var(--ivory); border: 1px solid var(--border);
+    background: #181818; color: var(--ivory); border: 1px solid var(--border);
     font-size: 13px; text-align: center;
     opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .toast.show { opacity: 1; }
   .toast.err { border-color: var(--danger); color: var(--danger); }
 
+  details.adv-box { margin-top: 18px; }
+  details.adv-box > summary {
+    list-style: none; min-height: 50px; padding: 0 16px;
+    border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 15px; font-weight: 500; color: var(--ivory); cursor: pointer;
+  }
+  details.adv-box > summary::-webkit-details-marker { display: none; }
+  details.adv-box[open] > summary { border-radius: 14px 14px 0 0; border-bottom: none; }
+  details.adv-box .adv-inner {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 0 0 14px 14px; overflow: hidden;
+  }
+
   /* Map dark tweaks */
-  .leaflet-container { background: #101312; font-family: inherit; }
+  .leaflet-container { background: #000000; font-family: inherit; }
   .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(85%); }
 </style>
 </head>
@@ -508,7 +543,7 @@
     <section id="tab-home" class="tab-page active">
       <header class="page-header">
         <div class="brand-lockup">
-          <svg id="homeSun" class="june-sun state-idle" width="28" height="28" viewBox="0 0 100 100" aria-hidden="true">
+          <svg id="homeSun" class="june-sun state-idle" width="26" height="26" viewBox="0 0 100 100" aria-hidden="true">
             <path class="ray" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
             <path class="ray" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
             <path class="ray" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
@@ -518,61 +553,91 @@
           </svg>
           <span class="brand-wordmark">HeyJune</span>
         </div>
-        <button class="icon-btn" onclick="refreshHome()" aria-label="상태 새로고침">
-          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        </button>
+        <div class="header-right">
+          <button class="status-pill" onclick="checkStatus(true)">
+            <span id="hdrDot" class="status-dot"></span>
+            <span id="hdrState">연결 중</span>
+          </button>
+          <button class="icon-btn" onclick="switchTab('settings')" aria-label="설정">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
       </header>
 
       <div class="scroll-body">
-        <div class="device-block">
-          <div class="device-head" onclick="openSettingsSub('glasses')">
+        <!-- B. 기기 상태 영역 -->
+        <div class="device-card">
+          <div class="device-head" onclick="switchTab('settings')">
             <div class="device-title-wrap">
               <span id="homeDot" class="status-dot"></span>
               <div>
                 <div id="homeDevName" class="device-name">HeyJune Glass</div>
-                <div id="homeDevState" class="device-state">연결 확인 중</div>
+                <div id="homeDevState" class="device-state">연결 중</div>
               </div>
             </div>
             <svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </div>
 
           <div id="homeMetrics" class="device-metrics" style="display:none">
-            <div id="homeBatWrap" class="metric-item">
-              <svg viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
-              <span id="homeBatVal">-</span>
-            </div>
-            <div id="homeSdWrap" class="metric-item">
-              <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg>
-              <span id="homeSdVal">-</span>
-            </div>
+            <div class="metric-box"><small>배터리</small><strong id="homeBatVal">-</strong></div>
+            <div class="metric-box"><small>SD카드</small><strong id="homeSdVal">-</strong></div>
+            <div class="metric-box"><small>연결</small><strong id="homeConnVal">-</strong></div>
           </div>
 
           <div id="homeOfflineRow" class="offline-notice" style="display:none">
-            <span>안경 전원과 연결 상태를 확인해 주세요.</span>
+            <span>안경 전원과 연결을 확인해 주세요.</span>
             <button class="pill" onclick="checkStatus(true)">다시 연결</button>
           </div>
         </div>
 
-        <div class="home-actions">
-          <button class="btn-primary" onclick="importPhotosFromHome()">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>사진 가져오기</span>
-          </button>
-          <button class="btn-secondary" onclick="openCameraScreen()">
+        <!-- C. 주요 액션 -->
+        <div class="action-grid">
+          <button class="action-tile primary" onclick="openCameraScreen(true)">
             <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             <span>실시간 카메라 보기</span>
           </button>
+          <button class="action-tile" onclick="quickSnapFromHome()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+            <span>사진 촬영</span>
+          </button>
+          <button class="action-tile" onclick="importPhotosFromHome()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>사진 가져오기</span>
+          </button>
+          <button class="action-tile" onclick="switchTab('ai')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+            <span>June AI 실행</span>
+          </button>
         </div>
 
+        <!-- D. 최근 촬영 사진 -->
         <div id="homeRecentSection" style="display:none">
           <div class="recent-head" onclick="switchTab('photos')">
-            <div class="recent-head-left">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              <span>최근 사진</span>
-            </div>
+            <span>최근 촬영 사진</span>
             <svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </div>
           <div id="homeRecentGrid" class="recent-grid"></div>
+        </div>
+
+        <!-- E. June AI 바로가기 -->
+        <div class="section-label" style="margin-top:4px">June AI 바로가기</div>
+        <div class="shortcut-grid">
+          <button class="shortcut-btn" onclick="analyzeMode('scene')">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>장면 설명</span>
+          </button>
+          <button class="shortcut-btn" onclick="analyzeMode('ocr')">
+            <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            <span>읽기 및 번역</span>
+          </button>
+          <button class="shortcut-btn" onclick="analyzeMode('object')">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>사물 인식</span>
+          </button>
+          <button class="shortcut-btn" onclick="switchTab('ai');startVoiceAsk()">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span>음성 질문</span>
+          </button>
         </div>
       </div>
     </section>
@@ -582,7 +647,7 @@
          =================================================================== -->
     <section id="tab-photos" class="tab-page">
       <header class="page-header">
-        <h1 class="page-title">사진</h1>
+        <h1 class="page-title">갤러리</h1>
         <button class="icon-btn subtle" onclick="loadSdGallery(true)" aria-label="새로고침">
           <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         </button>
@@ -685,7 +750,7 @@
     </section>
 
     <!-- ===================================================================
-         TAB 4: 설정 (Apple Settings Style)
+         TAB 4: 설정 (General + Collapsible Advanced)
          =================================================================== -->
     <section id="tab-settings" class="tab-page">
       <header class="page-header">
@@ -698,47 +763,39 @@
           <button class="list-row" onclick="openSettingsSub('glasses')">
             <div class="row-left">
               <svg viewBox="0 0 24 24"><rect x="2" y="9" width="8" height="6" rx="2"/><rect x="14" y="9" width="8" height="6" rx="2"/><path d="M10 12h4"/></svg>
-              <span class="row-title">내 안경</span>
+              <span class="row-title">기기 연결 및 모델</span>
             </div>
             <div class="row-right"><span id="setGlassesVal">XIAO</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
-          </button>
-
-          <button class="list-row" onclick="openSettingsSub('camera')">
-            <div class="row-left">
-              <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span class="row-title">카메라</span>
-            </div>
-            <div class="row-right"><span id="setCamVal">SVGA</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
-          </button>
-
-          <button class="list-row" onclick="openSettingsSub('audio')">
-            <div class="row-left">
-              <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
-              <span class="row-title">음성 및 오디오</span>
-            </div>
-            <div class="row-right"><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
           </button>
 
           <button class="list-row" onclick="openSettingsSub('ai')">
             <div class="row-left">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-              <span class="row-title">June AI</span>
+              <span class="row-title">AI 제공자 및 모델</span>
             </div>
             <div class="row-right"><span id="setAiVal">-</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </button>
+
+          <button class="list-row" onclick="openSettingsSub('audio')">
+            <div class="row-left">
+              <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              <span class="row-title">음성 안내 및 도슨트</span>
+            </div>
+            <div class="row-right"><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+          </button>
+
+          <button class="list-row" onclick="openSettingsSub('camera')">
+            <div class="row-left">
+              <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span class="row-title">카메라 화질 · 반전 · 타임랩스</span>
+            </div>
+            <div class="row-right"><span id="setCamVal">SVGA</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
           </button>
 
           <button class="list-row" onclick="openSettingsSub('storage')">
             <div class="row-left">
               <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg>
               <span class="row-title">저장 공간 및 기록</span>
-            </div>
-            <div class="row-right"><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
-          </button>
-
-          <button class="list-row" onclick="openSettingsSub('privacy')">
-            <div class="row-left">
-              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span class="row-title">개인정보 보호</span>
             </div>
             <div class="row-right"><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
           </button>
@@ -752,19 +809,41 @@
           </button>
         </div>
 
-        <div class="section-label">고급 설정</div>
-        <div class="group-list">
-          <button class="list-row" onclick="openSettingsSub('advanced')">
-            <div class="row-left">
-              <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <div>
-                <div class="row-title">고급 설정</div>
-                <div class="row-sub">브리지 주소, AI 모델, API 키, Siri 단축어, 진단</div>
+        <details class="adv-box" ontoggle="if(this.open)syncInlineAdv()">
+          <summary>
+            <span>고급 설정 (브리지 · IP · API Key · 진단)</span>
+            <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="adv-inner">
+            <div class="field-row">
+              <label>API 키 (Gemini AIza... / OpenAI sk-... 자동 인식)</label>
+              <input id="inAdvKey" type="password" placeholder="API 키 입력" oninput="detectInlineKey()">
+            </div>
+            <div class="field-row">
+              <label>AI 제공자 및 모델</label>
+              <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px">
+                <select id="inAdvProv" onchange="populateInlineModels()"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select>
+                <select id="inAdvModel"></select>
               </div>
             </div>
-            <div class="row-right"><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
-          </button>
-        </div>
+            <div class="field-row">
+              <label>브리지 서버 주소 (로컬 접속 시 비움)</label>
+              <input id="inAdvBridge" type="text" placeholder="https://127.0.0.1:8443">
+            </div>
+            <div class="field-row">
+              <label>안경 호스트 / IP 주소</label>
+              <input id="inAdvHost" type="text" placeholder="myglass.local 또는 m02s">
+            </div>
+            <div class="field-row">
+              <label>Siri 단축어 URL (탭하여 복사)</label>
+              <input type="text" readonly onclick="this.select();navigator.clipboard?.writeText(this.value);showToast('복사되었습니다.')" value="http://172.20.10.2/api/quick?key=YOUR_KEY&mode=scene">
+            </div>
+            <div class="field-row" style="display:flex;gap:8px">
+              <button class="btn-primary" style="min-height:44px;font-size:14px" onclick="saveInlineAdv()">저장</button>
+              <button class="btn-secondary" style="min-height:44px;font-size:14px" onclick="openSettingsSub('advanced')">진단 보기</button>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -780,7 +859,7 @@
     </button>
     <button id="nav-photos" class="tab-btn" onclick="switchTab('photos')">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-      <span>사진</span>
+      <span>갤러리</span>
     </button>
     <button id="nav-ai" class="tab-btn" onclick="switchTab('ai')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>
@@ -1099,6 +1178,8 @@ function switchPhotoSeg(seg) {
    =========================================================================== */
 async function checkStatus(manual = false) {
   const dot = document.getElementById("homeDot");
+  const hdrDot = document.getElementById("hdrDot");
+  const hdrState = document.getElementById("hdrState");
   const nameEl = document.getElementById("homeDevName");
   const stateEl = document.getElementById("homeDevState");
   const metricsEl = document.getElementById("homeMetrics");
@@ -1114,13 +1195,15 @@ async function checkStatus(manual = false) {
       deviceState = ok ? d : null;
       nameEl.textContent = d.name || "M02S";
       dot.className = "status-dot " + (ok ? "ok" : "err");
-      stateEl.textContent = ok ? "BLE 연결됨" : "연결되지 않음";
+      hdrDot.className = dot.className;
+      hdrState.textContent = ok ? "연결됨" : "오프라인";
+      stateEl.textContent = ok ? "연결됨" : "오프라인";
       metricsEl.style.display = ok ? "grid" : "none";
       offlineEl.style.display = ok ? "none" : "flex";
       if (ok) {
-        document.getElementById("homeBatVal").textContent = d.battery_pct >= 0 ? `${d.battery_pct}%` : "배터리 미지원";
-        document.getElementById("homeBatWrap").className = "metric-item" + (d.battery_pct >= 20 ? " ok" : "");
-        document.getElementById("homeSdVal").textContent = `GATT ${d.gatt_services || 0}개`;
+        document.getElementById("homeBatVal").textContent = d.battery_pct >= 0 ? `${d.battery_pct}%` : "미지원";
+        document.getElementById("homeSdVal").textContent = `GATT ${d.gatt_services || 0}`;
+        document.getElementById("homeConnVal").textContent = "BLE";
       }
       if (manual) showToast(ok ? "M02S 연결을 확인했습니다." : "M02S가 연결되어 있지 않습니다.", !ok);
       return;
@@ -1129,25 +1212,15 @@ async function checkStatus(manual = false) {
     deviceState = d;
     nameEl.textContent = "HeyJune Glass";
     dot.className = "status-dot ok";
-    const connType = d.transport === "usb" ? "USB 연결됨" : (d.wifi_ssid ? `${d.wifi_ssid} 연결됨` : "연결됨");
-    stateEl.textContent = connType;
+    hdrDot.className = "status-dot ok";
+    hdrState.textContent = "연결됨";
+    stateEl.textContent = "연결됨";
     metricsEl.style.display = "grid";
     offlineEl.style.display = "none";
 
-    if (d.battery_connected && typeof d.battery_pct === "number") {
-      document.getElementById("homeBatVal").textContent = `${d.battery_pct}%`;
-      document.getElementById("homeBatWrap").className = "metric-item" + (d.battery_pct >= 20 ? " ok" : "");
-    } else {
-      document.getElementById("homeBatVal").textContent = "USB 전원";
-      document.getElementById("homeBatWrap").className = "metric-item ok";
-    }
-
-    if (d.sd_ready) {
-      const cntTxt = sdFiles.length ? `SD 준비됨 · ${sdFiles.length}장` : "SD 준비됨";
-      document.getElementById("homeSdVal").textContent = cntTxt;
-    } else {
-      document.getElementById("homeSdVal").textContent = "SD 미삽입";
-    }
+    document.getElementById("homeBatVal").textContent = (d.battery_connected && typeof d.battery_pct === "number") ? `${d.battery_pct}%` : "USB 전원";
+    document.getElementById("homeSdVal").textContent = d.sd_ready ? (sdFiles.length ? `${sdFiles.length}장` : "준비됨") : "미삽입";
+    document.getElementById("homeConnVal").textContent = d.transport === "usb" ? "USB" : (d.wifi_ssid || "Wi-Fi");
 
     if (!previewOn) {
       document.getElementById("camBadge").textContent = d.af_ready ? "대기 중 · AF" : "대기 중";
@@ -1158,15 +1231,26 @@ async function checkStatus(manual = false) {
     }
     if (manual) showToast("안경과 연결되었습니다.");
   } catch (e) {
-    // Clear all stale device values immediately on disconnect
     deviceState = null;
     dot.className = "status-dot err";
+    hdrDot.className = "status-dot err";
+    hdrState.textContent = "오프라인";
     nameEl.textContent = (cfg.host || "").toLowerCase().startsWith("m02s") ? "M02S" : "HeyJune Glass";
-    stateEl.textContent = "연결되지 않음";
+    stateEl.textContent = "오프라인";
     metricsEl.style.display = "none";
     offlineEl.style.display = "flex";
     if (manual) showToast("안경에 연결할 수 없습니다.", true);
   }
+}
+
+function quickSnapFromHome() {
+  openCameraScreen(false);
+  captureOnly();
+}
+
+function openCameraScreen(autoPreview = false) {
+  document.getElementById("cameraScreen").classList.add("open");
+  if (autoPreview && !previewOn) togglePreview();
 }
 
 async function refreshHome() {
@@ -1183,9 +1267,6 @@ async function importPhotosFromHome() {
 /* ===========================================================================
    Camera Independent Screen (Resource-Safe Preview)
    =========================================================================== */
-function openCameraScreen() {
-  document.getElementById("cameraScreen").classList.add("open");
-}
 function closeCameraScreen() {
   stopPreview();
   document.getElementById("cameraScreen").classList.remove("open");
@@ -1288,7 +1369,7 @@ function renderHomeRecent() {
     return;
   }
   sec.style.display = "block";
-  const recent = sdFiles.slice(0, 3);
+  const recent = sdFiles.slice(0, 4);
   grid.innerHTML = recent.map(f => {
     const name = typeof f === "string" ? f : (f.name || "");
     const url = apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`);
@@ -1909,6 +1990,37 @@ function populateAdvModels(selectedId) {
   const sel = document.getElementById("advModel");
   const list = MODELS[prov] || MODELS.gemini;
   sel.innerHTML = list.map(m => `<option value="${m.id}" ${(selectedId || list[0].id) === m.id ? "selected" : ""}>${m.label}</option>`).join("");
+}
+
+function syncInlineAdv() {
+  document.getElementById("inAdvKey").value = cfg.apiKey;
+  document.getElementById("inAdvProv").value = cfg.provider;
+  populateInlineModels(cfg.model);
+  document.getElementById("inAdvBridge").value = cfg.bridge;
+  document.getElementById("inAdvHost").value = cfg.host;
+}
+function detectInlineKey() {
+  const k = (document.getElementById("inAdvKey").value || "").trim();
+  const p = document.getElementById("inAdvProv");
+  if (k.startsWith("AIza")) { p.value = "gemini"; populateInlineModels(); }
+  else if (k.startsWith("sk-")) { p.value = "openai"; populateInlineModels(); }
+}
+function populateInlineModels(selId) {
+  const prov = document.getElementById("inAdvProv").value;
+  const sel = document.getElementById("inAdvModel");
+  const list = MODELS[prov] || MODELS.gemini;
+  sel.innerHTML = list.map(m => `<option value="${m.id}" ${(selId || list[0].id) === m.id ? "selected" : ""}>${m.label}</option>`).join("");
+}
+function saveInlineAdv() {
+  cfg.apiKey = document.getElementById("inAdvKey").value.trim();
+  cfg.provider = document.getElementById("inAdvProv").value;
+  cfg.model = document.getElementById("inAdvModel").value;
+  cfg.bridge = document.getElementById("inAdvBridge").value.trim().replace(/\/+$/, "");
+  cfg.host = document.getElementById("inAdvHost").value.trim() || "myglass.local";
+  persistCfg();
+  refreshSettingsSummary();
+  checkStatus(false);
+  showToast("고급 설정을 저장했습니다.");
 }
 
 function saveAdvancedSettings() {
