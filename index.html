@@ -291,17 +291,20 @@
     background: var(--yellow);
   }
 
-  /* =========================================================================
-     3 Core Feature Pills
-     ========================================================================= */
+  /* Horizontal Scrollable Mode Pills */
   .mode-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     gap: 8px;
     padding: 14px 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
+  .mode-row::-webkit-scrollbar { display: none; }
   .mode-pill {
-    height: 38px;
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 14px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--surface);
@@ -317,6 +320,34 @@
     color: #121514;
     border-color: var(--ivory);
     font-weight: 600;
+  }
+  .mode-pill.docent-on {
+    background: var(--yellow);
+    color: var(--forest);
+    border-color: var(--yellow);
+    font-weight: 600;
+  }
+  .followup-chip {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin: 0 18px 4px;
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .followup-chip.show { display: flex; }
+  .followup-chip button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ivory);
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .followup-chip button.on {
+    border-color: var(--green);
+    color: var(--green);
   }
 
   /* =========================================================================
@@ -717,11 +748,19 @@
     </div>
   </section>
 
-  <!-- 3 Core Features -->
+  <!-- Preset Modes (Horizontal Scrollable) -->
   <div class="mode-row">
     <button class="mode-pill active" data-mode="scene" onclick="analyzeMode('scene', this)">장면 설명</button>
     <button class="mode-pill" data-mode="object" onclick="analyzeMode('object', this)">사물 인식</button>
     <button class="mode-pill" data-mode="ocr" onclick="analyzeMode('ocr', this)">읽기·번역</button>
+    <button class="mode-pill" data-mode="menu" onclick="analyzeMode('menu', this)">메뉴판</button>
+    <button class="mode-pill" data-mode="receipt" onclick="analyzeMode('receipt', this)">명함·영수증</button>
+    <button id="docentBtn" class="mode-pill" onclick="toggleDocent()">도슨트</button>
+  </div>
+
+  <div id="followupBar" class="followup-chip">
+    <button id="followupToggle" class="on" onclick="toggleFollowup()">같은 사진으로 이어 질문 ON</button>
+    <button id="sdSaveBtn" style="display:none" onclick="saveToSD()">SD 저장</button>
   </div>
 
   <!-- AI Conversation Area: June -->
@@ -890,6 +929,11 @@
           <span>화면 상하 반전</span>
           <input id="cfgVflip" type="checkbox">
         </div>
+        <div class="field" style="margin-top:10px">
+          <label>아이폰 단축어 (Siri / 액션 버튼용 URL)</label>
+          <input id="shortcutUrl" readonly onclick="this.select();navigator.clipboard?.writeText(this.value)" value="http://172.20.10.2/api/quick?key=YOUR_KEY&mode=scene">
+          <div style="font-size:11px;color:var(--gray);margin-top:4px">단축어: [URL 콘텐츠 가져오기] → [텍스트 말하기] 2단계면 잠금 화면에서도 에어팟 안내</div>
+        </div>
       </details>
 
       <button class="primary-btn" onclick="saveSettings()">저장</button>
@@ -912,7 +956,9 @@ const MODELS = {
 const PROMPTS = {
   scene: { label: "장면 설명", text: "지금 내 앞에 보이는 장면을 한국어로 2~3문장으로 자연스럽게 설명해줘." },
   object: { label: "사물 인식", text: "사진 중앙에 있는 주요 사물이나 장소가 무엇인지 핵심만 한국어로 알려줘." },
-  ocr: { label: "읽기·번역", text: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘. 글자가 없으면 없다고 말해줘." }
+  ocr: { label: "읽기·번역", text: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘. 글자가 없으면 없다고 말해줘." },
+  menu: { label: "메뉴판", text: "이 메뉴판의 요리 이름, 가격, 특징이나 매운맛·알레르기 주의점을 한국어로 알기 쉽게 정리해줘." },
+  receipt: { label: "명함·영수증", text: "사진 속 명함, 영수증, 포스터에서 날짜, 금액, 이름, 연락처 등 핵심 정보만 깔끔하게 뽑아 정리해줘." }
 };
 
 const urlParams = new URLSearchParams(location.search);
@@ -933,6 +979,11 @@ let cfg = {
 
 let previewOn = false;
 let lastAnswer = "";
+let lastQuestion = "";
+let hasPhoto = false;
+let reuseLastMode = false;
+let docentTimer = null;
+let batteryWarned = false;
 let historyItems = [];
 let recognition = null;
 let isListening = false;
@@ -959,10 +1010,20 @@ async function checkStatus() {
     if (!r.ok) throw new Error();
     const d = await r.json();
     dot.className = "conn-dot ok";
-    label.textContent = "연결됨";
+    label.textContent = d.battery_connected ? `연결됨 · ${d.battery_pct}%` : "연결됨";
+    if (d.sd_ready) {
+      document.getElementById("sdSaveBtn").style.display = "inline-block";
+      document.getElementById("followupBar").classList.add("show");
+    }
+    if (d.battery_low && !batteryWarned && cfg.autoTts) {
+      batteryWarned = true;
+      const u = new SpeechSynthesisUtterance("헤이준 배터리가 부족합니다. 충전해 주세요.");
+      u.lang = "ko-KR";
+      window.speechSynthesis?.speak(u);
+    }
     if (!previewOn) {
       badge.className = "vf-badge";
-      badge.textContent = d.camera_sleeping ? "대기 중" : "준비됨";
+      badge.textContent = d.af_ready ? "대기 중 · AF" : (d.camera_sleeping ? "대기 중" : "준비됨");
     }
   } catch (e) {
     dot.className = "conn-dot err";
@@ -1016,24 +1077,70 @@ async function captureOnly() {
   }
 }
 
-/* AI Analysis */
-async function runAnalyze(promptText, labelText) {
+function toggleFollowup() {
+  reuseLastMode = !reuseLastMode;
+  const b = document.getElementById("followupToggle");
+  b.classList.toggle("on", reuseLastMode);
+  b.textContent = reuseLastMode ? "같은 사진으로 이어 질문 ON" : "질문 시 새로 촬영";
+}
+
+function toggleDocent() {
+  const btn = document.getElementById("docentBtn");
+  if (docentTimer) {
+    clearInterval(docentTimer);
+    docentTimer = null;
+    btn.classList.remove("docent-on");
+    btn.textContent = "도슨트";
+    setAppState("idle", "");
+  } else {
+    if (!cfg.apiKey) { openSettings(); return; }
+    btn.classList.add("docent-on");
+    btn.textContent = "도슨트 ON";
+    runAnalyze("전시회나 산책 중인 사용자에게 눈앞의 풍경이나 대상을 1~2문장으로 부드럽게 해설해줘.", "도슨트", false);
+    docentTimer = setInterval(() => {
+      if (!isListening) {
+        runAnalyze("이전과 달라진 부분 위주로 눈앞 장면을 1~2문장으로 짧게 해설해줘.", "도슨트", false);
+      }
+    }, 25000);
+  }
+}
+
+async function saveToSD() {
+  setAppState("analyzing", "SD 저장 중...");
+  try {
+    const r = await fetch(apiUrl(`/api/glass/sd/save?host=${encodeURIComponent(cfg.host)}`));
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || "SD 저장 실패");
+    setAppState("idle", `SD 저장됨 (${d.file})`);
+  } catch (e) {
+    setAppState("idle", e.message);
+  }
+}
+
+/* AI Analysis (supports Multi-Turn reuse_last) */
+async function runAnalyze(promptText, labelText, allowReuse = false) {
   if (!cfg.apiKey) { openSettings(); return; }
   stopPreview();
-  setAppState("analyzing", "살펴보는 중...");
-  document.getElementById("answerText").textContent = "눈앞의 장면을 살펴보고 있어요...";
+  const useCached = allowReuse && reuseLastMode && hasPhoto;
+  setAppState("analyzing", useCached ? "이어서 생각 중..." : "살펴보는 중...");
+  document.getElementById("answerText").textContent = useCached ? "방금 사진으로 이어서 답하고 있어요..." : "눈앞의 장면을 살펴보고 있어요...";
 
   try {
+    const payload = {
+      provider: cfg.provider,
+      model: cfg.model,
+      api_key: cfg.apiKey,
+      prompt: promptText,
+      glass_host: cfg.host,
+      reuse_last: useCached
+    };
+    if (useCached && lastAnswer) {
+      payload.context = `이전 질문: ${lastQuestion}\n이전 답변: ${lastAnswer}`;
+    }
     const r = await fetch(apiUrl("/api/analyze"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider: cfg.provider,
-        model: cfg.model,
-        api_key: cfg.apiKey,
-        prompt: promptText,
-        glass_host: cfg.host
-      })
+      body: JSON.stringify(payload)
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || "요청 실패");
@@ -1043,11 +1150,18 @@ async function runAnalyze(promptText, labelText) {
     img.style.display = "block";
     document.getElementById("vfIdle").style.display = "none";
 
+    hasPhoto = true;
+    reuseLastMode = true;
+    document.getElementById("followupBar").classList.add("show");
+    document.getElementById("followupToggle").classList.add("on");
+    document.getElementById("followupToggle").textContent = "같은 사진으로 이어 질문 ON";
+
+    lastQuestion = labelText || promptText;
     lastAnswer = d.answer;
     document.getElementById("answerText").textContent = d.answer;
     document.getElementById("audioControls").classList.add("show");
     historyItems.unshift({
-      q: labelText || promptText,
+      q: lastQuestion,
       a: d.answer,
       img: d.image_data_url,
       time: new Date().toTimeString().slice(0, 5)
@@ -1063,10 +1177,10 @@ async function runAnalyze(promptText, labelText) {
 }
 
 function analyzeMode(mode, btn) {
-  document.querySelectorAll(".mode-pill").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".mode-pill").forEach(p => { if (p.id !== "docentBtn") p.classList.remove("active"); });
   if (btn) btn.classList.add("active");
   const m = PROMPTS[mode];
-  runAnalyze(m.text, m.label);
+  runAnalyze(m.text, m.label, false);
 }
 
 function askText() {
@@ -1074,7 +1188,7 @@ function askText() {
   const q = inp.value.trim();
   if (!q) return;
   inp.value = "";
-  runAnalyze(q, q);
+  runAnalyze(q, q, true);
 }
 
 /* Voice Input & TTS Output */
@@ -1117,7 +1231,7 @@ function startVoiceAsk() {
   recognition.onresult = (e) => {
     const text = e.results[0][0].transcript;
     document.getElementById("voiceOverlay").classList.remove("open");
-    runAnalyze(text, text);
+    runAnalyze(text, text, true);
   };
   recognition.onerror = () => {
     document.getElementById("voiceOverlay").classList.remove("open");
