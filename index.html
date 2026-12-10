@@ -877,15 +877,20 @@
     </div>
   </div>
 
-  <!-- History Sheet -->
+  <!-- History & Long-Term Memory Sheet -->
   <div id="historySheet" class="sheet-bg" onclick="if(event.target===this)closeHistory()">
     <div class="sheet">
       <div class="sheet-head">
-        <h3>대화 기록</h3>
+        <h3>기억 · 대화 기록</h3>
         <div style="display:flex;gap:6px">
+          <button class="tiny-btn" onclick="summarizeToday()">오늘 요약</button>
           <button class="tiny-btn" onclick="clearHistory()">비우기</button>
           <button class="tiny-btn" onclick="closeHistory()">닫기</button>
         </div>
+      </div>
+      <div class="ask-pill" style="margin-bottom:12px">
+        <input id="memSearch" type="text" placeholder="기억 검색 또는 질문 (예: 아까 본 카페 이름?)" oninput="renderHistoryList()" onkeydown="if(event.key==='Enter')askMemory()">
+        <button class="tiny-btn" onclick="askMemory()">기억 묻기</button>
       </div>
       <div id="historyList"></div>
     </div>
@@ -938,6 +943,15 @@
             <option value="xga">고화질 (1024 × 768)</option>
           </select>
         </div>
+        <div class="field">
+          <label>저전력 타임랩스 (SD카드 조용한 기록 · 기본 꺼짐)</label>
+          <select id="cfgTimelapse">
+            <option value="0">꺼짐 (기본 · 프라이버시)</option>
+            <option value="60">1분 간격</option>
+            <option value="180">3분 간격</option>
+            <option value="300">5분 간격</option>
+          </select>
+        </div>
         <div class="toggle-row">
           <span>화면 상하 반전</span>
           <input id="cfgVflip" type="checkbox">
@@ -988,7 +1002,8 @@ let cfg = {
   apiKey: localStorage.getItem("hj_apikey") || "",
   res: localStorage.getItem("hj_res") || "svga",
   vflip: localStorage.getItem("hj_vflip") === "1",
-  autoTts: localStorage.getItem("hj_autotts") !== "0"
+  autoTts: localStorage.getItem("hj_autotts") !== "0",
+  timelapse: localStorage.getItem("hj_timelapse") || "0"
 };
 
 let previewOn = false;
@@ -998,9 +1013,19 @@ let hasPhoto = false;
 let reuseLastMode = false;
 let docentTimer = null;
 let batteryWarned = false;
-let historyItems = [];
+let historyItems = JSON.parse(localStorage.getItem("hj_memory_v1") || "[]");
 let recognition = null;
 let isListening = false;
+
+function persistMemory() {
+  try {
+    // Store up to 50 text memories persistently (omit heavy base64 images from localStorage quota)
+    const slim = historyItems.slice(0, 50).map(it => ({
+      q: it.q, a: it.a, date: it.date, time: it.time
+    }));
+    localStorage.setItem("hj_memory_v1", JSON.stringify(slim));
+  } catch (e) {}
+}
 
 function apiUrl(path) {
   return (cfg.bridge || "").trim().replace(/\/+$/, "") + path;
@@ -1269,13 +1294,16 @@ async function runAnalyze(promptText, labelText, allowReuse = false) {
     lastAnswer = d.answer;
     document.getElementById("answerText").textContent = d.answer;
     document.getElementById("audioControls").classList.add("show");
+    const now = new Date();
     historyItems.unshift({
       q: lastQuestion,
       a: d.answer,
       img: d.image_data_url,
-      time: new Date().toTimeString().slice(0, 5)
+      date: now.toISOString().slice(0, 10),
+      time: now.toTimeString().slice(0, 5)
     });
-    if (historyItems.length > 20) historyItems.pop();
+    if (historyItems.length > 50) historyItems.pop();
+    persistMemory();
 
     if (cfg.autoTts) speakAnswer();
     else setAppState("idle", "");
@@ -1359,23 +1387,72 @@ function stopVoiceAsk() {
   setAppState("idle", "");
 }
 
-/* History & Settings Sheets */
-function openHistory() {
+/* History & Long-Term Memory Sheet */
+function renderHistoryList() {
   const box = document.getElementById("historyList");
-  if (!historyItems.length) {
-    box.innerHTML = '<p style="color:var(--gray);font-size:13px;text-align:center;padding:24px 0">아직 대화 기록이 없습니다.</p>';
-  } else {
-    box.innerHTML = historyItems.map((it, i) => `
-      <div class="hist-card" onclick="restoreHistory(${i})">
-        <div class="hist-meta"><span>${it.q}</span><span>${it.time}</span></div>
-        <div class="hist-text">${it.a}</div>
-      </div>
-    `).join("");
+  const kw = (document.getElementById("memSearch")?.value || "").trim().toLowerCase();
+  const filtered = historyItems.map((it, idx) => ({ it, idx })).filter(({ it }) =>
+    !kw || (it.q || "").toLowerCase().includes(kw) || (it.a || "").toLowerCase().includes(kw) || (it.date || "").includes(kw)
+  );
+  if (!filtered.length) {
+    box.innerHTML = '<p style="color:var(--gray);font-size:13px;text-align:center;padding:24px 0">일치하는 기억이 없습니다.</p>';
+    return;
   }
+  box.innerHTML = filtered.map(({ it, idx }) => `
+    <div class="hist-card" onclick="restoreHistory(${idx})">
+      <div class="hist-meta"><span>${it.q}</span><span>${it.date ? it.date + " " : ""}${it.time || ""}</span></div>
+      <div class="hist-text">${it.a}</div>
+    </div>
+  `).join("");
+}
+
+function openHistory() {
+  renderHistoryList();
   document.getElementById("historySheet").classList.add("open");
 }
 function closeHistory() { document.getElementById("historySheet").classList.remove("open"); }
-function clearHistory() { historyItems = []; openHistory(); }
+function clearHistory() { historyItems = []; persistMemory(); renderHistoryList(); }
+
+async function runMemoryQuery(promptText, titleLabel) {
+  if (!cfg.apiKey) { closeHistory(); openSettings(); return; }
+  if (!historyItems.length) { alert("저장된 기억이 아직 없습니다."); return; }
+  closeHistory();
+  setAppState("analyzing", titleLabel);
+  document.getElementById("answerText").textContent = "오늘의 기억을 살펴보고 있어요...";
+  const logText = historyItems.slice(0, 30).map(it => `[${it.date || ""} ${it.time || ""}] 질문: ${it.q} / 답변: ${it.a}`).join("\n");
+  try {
+    const r = await fetch(apiUrl("/api/memory_ask"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        provider: cfg.provider,
+        model: cfg.model,
+        api_key: cfg.apiKey,
+        prompt: `다음은 사용자의 과거 기록입니다:\n${logText}\n\n요청: ${promptText}`
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "기억 분석 실패");
+    lastAnswer = d.answer;
+    document.getElementById("answerText").textContent = d.answer;
+    document.getElementById("audioControls").classList.add("show");
+    if (cfg.autoTts) speakAnswer(); else setAppState("idle", "");
+  } catch (e) {
+    setAppState("idle", "");
+    document.getElementById("answerText").textContent = e.message;
+  }
+}
+
+function summarizeToday() {
+  const today = new Date().toISOString().slice(0, 10);
+  runMemoryQuery(`${today} 오늘 하루의 기록을 바탕으로 따뜻한 일기처럼 3~4문장으로 요약해줘.`, "오늘 요약 중...");
+}
+
+function askMemory() {
+  const q = (document.getElementById("memSearch")?.value || "").trim();
+  if (!q) { summarizeToday(); return; }
+  runMemoryQuery(q, "기억 검색 중...");
+}
 function restoreHistory(i) {
   const it = historyItems[i];
   if (!it) return;
@@ -1429,6 +1506,7 @@ function openSettings() {
   document.getElementById("cfgRes").value = cfg.res;
   document.getElementById("cfgVflip").checked = cfg.vflip;
   document.getElementById("cfgAutoTts").checked = cfg.autoTts;
+  document.getElementById("cfgTimelapse").value = cfg.timelapse;
   detectKeyProvider();
   document.getElementById("settingsSheet").classList.add("open");
 }
@@ -1442,6 +1520,7 @@ async function saveSettings() {
   cfg.res = document.getElementById("cfgRes").value;
   cfg.vflip = document.getElementById("cfgVflip").checked;
   cfg.autoTts = document.getElementById("cfgAutoTts").checked;
+  cfg.timelapse = document.getElementById("cfgTimelapse").value;
   localStorage.setItem("hj_bridge", cfg.bridge);
   localStorage.setItem("hj_host", cfg.host);
   localStorage.setItem("hj_provider", cfg.provider);
@@ -1450,8 +1529,10 @@ async function saveSettings() {
   localStorage.setItem("hj_res", cfg.res);
   localStorage.setItem("hj_vflip", cfg.vflip ? "1" : "0");
   localStorage.setItem("hj_autotts", cfg.autoTts ? "1" : "0");
+  localStorage.setItem("hj_timelapse", cfg.timelapse);
   closeSettings();
   try { await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}`)); } catch (e) {}
+  try { await fetch(apiUrl(`/api/glass/timelapse?host=${encodeURIComponent(cfg.host)}&sec=${cfg.timelapse}`)); } catch (e) {}
   checkStatus();
 }
 
