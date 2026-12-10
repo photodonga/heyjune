@@ -6,276 +6,896 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HeyJune">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#18271F">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png">
 <title>HeyJune</title>
 <style>
+  /* =========================================================================
+     June Sun 2.0 Design System
+     Forest Green: #18271F | June Yellow: #F5D76E | Warm Ivory: #F7F5EC
+     Secondary Green: #A8C878 | Neutral Gray: #8E938E
+     ========================================================================= */
   :root {
-    --bg: #0b0d12;
-    --card: #151923;
-    --card2: #1e2433;
-    --accent: #3b82f6;
-    --accent2: #22c55e;
-    --danger: #ef4444;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --border: #2a3142;
+    --forest: #18271F;          /* Brand accent: app icon & splash only */
+    --bg-outer: #090B0A;        /* Neutral deep dark outer canvas */
+    --bg-app: #101312;          /* Neutral charcoal main canvas (not overly green) */
+    --surface: #1A1E1C;         /* Neutral dark surface for pills & inputs */
+    --surface-elev: #242926;    /* Subtle hover / active surface */
+    --border: rgba(247, 245, 236, 0.08);
+
+    --yellow: #F5D76E;
+    --yellow-soft: rgba(245, 215, 110, 0.14);
+    --ivory: #F7F5EC;
+    --green: #A8C878;           /* Strictly for connection dot & subtle hints */
+    --gray: #8E938E;
+    --danger: #E26D5C;
+
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
   }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
+  html, body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-    padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 18px);
-    max-width: 520px;
-    margin-inline: auto;
+    min-height: 100%;
+    background: var(--bg-outer);
+    color: var(--ivory);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  header {
+
+  /* Main App Container */
+  .app-shell {
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    background: var(--bg-app);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  @media (min-width: 520px) {
+    body { padding-bottom: 36px; }
+    .app-shell {
+      margin-top: 20px;
+      min-height: 780px;
+      border-radius: 32px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  /* =========================================================================
+     June Sun Symbol & State Animations
+     ========================================================================= */
+  .june-sun {
+    display: inline-block;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+  .june-sun .ray {
+    fill: var(--yellow);
+    transform-origin: 50px 50px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  /* 1. Idle: calm subtle breathing */
+  .june-sun.state-idle {
+    animation: sun-breathe 4.2s ease-in-out infinite;
+  }
+  @keyframes sun-breathe {
+    0%, 100% { transform: scale(1); opacity: 0.94; }
+    50% { transform: scale(1.04); opacity: 1; }
+  }
+
+  /* 2. Connecting: rays light up sequentially */
+  .june-sun.state-connecting .ray {
+    animation: ray-seq 1.2s ease-in-out infinite;
+  }
+  .june-sun.state-connecting .ray-1 { animation-delay: 0s; }
+  .june-sun.state-connecting .ray-2 { animation-delay: 0.2s; }
+  .june-sun.state-connecting .ray-3 { animation-delay: 0.4s; }
+  .june-sun.state-connecting .ray-4 { animation-delay: 0.6s; }
+  .june-sun.state-connecting .ray-5 { animation-delay: 0.8s; }
+  .june-sun.state-connecting .ray-6 { animation-delay: 1.0s; }
+  @keyframes ray-seq {
+    0%, 100% { opacity: 0.28; }
+    35% { opacity: 1; }
+  }
+
+  /* 3. Listening: gentle inward contraction / voice responsiveness */
+  .june-sun.state-listening {
+    animation: sun-listen 1.1s ease-in-out infinite;
+  }
+  @keyframes sun-listen {
+    0%, 100% { transform: scale(0.92); opacity: 0.9; }
+    50% { transform: scale(1.05); opacity: 1; }
+  }
+
+  /* 4. Analyzing / Thinking: smooth gentle rotation + ray shimmer */
+  .june-sun.state-analyzing {
+    animation: sun-spin 5.5s linear infinite;
+  }
+  .june-sun.state-analyzing .ray {
+    animation: ray-seq 1.1s ease-in-out infinite;
+  }
+  .june-sun.state-analyzing .ray-1 { animation-delay: 0s; }
+  .june-sun.state-analyzing .ray-2 { animation-delay: 0.18s; }
+  .june-sun.state-analyzing .ray-3 { animation-delay: 0.36s; }
+  .june-sun.state-analyzing .ray-4 { animation-delay: 0.54s; }
+  .june-sun.state-analyzing .ray-5 { animation-delay: 0.72s; }
+  .june-sun.state-analyzing .ray-6 { animation-delay: 0.90s; }
+  @keyframes sun-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* 5. Speaking: soft outward bloom */
+  .june-sun.state-speaking {
+    animation: sun-speak 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(245, 215, 110, 0.45));
+  }
+  @keyframes sun-speak {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* =========================================================================
+     Header
+     ========================================================================= */
+  .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 2px 10px;
+    padding: 16px 18px 12px;
   }
-  .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
-  .pill {
-    font-size: 11px; padding: 3px 8px; border-radius: 999px;
-    background: #1f2937; color: var(--muted); border: 1px solid var(--border); font-weight: 600;
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 9px;
   }
-  .pill.ok { background: rgba(34,197,94,.16); color: #4ade80; border-color: rgba(34,197,94,.4); }
-  .pill.err { background: rgba(239,68,68,.16); color: #f87171; border-color: rgba(239,68,68,.4); }
-  .icon-btn {
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+  .brand-wordmark {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.45px;
+    color: var(--ivory);
   }
-  .viewer {
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ivory);
+  }
+  .conn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gray);
+  }
+  .conn-dot.ok { background: var(--green); }
+  .conn-dot.busy { background: var(--yellow); }
+  .conn-dot.err { background: var(--danger); }
+
+  .gear-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--gray);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color .15s, background .15s;
+  }
+  .gear-btn:hover, .gear-btn:active { color: var(--ivory); background: var(--surface); }
+  .gear-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* =========================================================================
+     Camera Preview (Primary Stage)
+     ========================================================================= */
+  .camera-section {
+    padding: 2px 16px 0;
+  }
+  .viewfinder {
     position: relative;
     width: 100%;
-    aspect-ratio: 4/3;
-    background: #05070a;
-    border-radius: 16px;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
     overflow: hidden;
+    background: #080A09;
+    cursor: pointer;
+  }
+  .viewfinder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .vf-idle {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 42%, rgba(245, 215, 110, 0.06), transparent 60%);
+  }
+  .vf-idle p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--gray);
+  }
+  .vf-idle span {
+    font-size: 11px;
+    color: rgba(247, 245, 236, 0.55);
+  }
+
+  /* 4 Minimal Corner Brackets (exact poster language) */
+  .vf-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(247, 245, 236, 0.82);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .vf-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+  .vf-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+  .vf-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+  .vf-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+  .vf-badge {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    background: rgba(17, 28, 22, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ivory);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .vf-badge.live::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+  }
+
+  /* =========================================================================
+     3 Core Feature Pills
+     ========================================================================= */
+  .mode-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 14px 16px 4px;
+  }
+  .mode-pill {
+    height: 38px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ivory);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s, transform .1s;
+  }
+  .mode-pill:active { transform: scale(0.97); }
+  .mode-pill.active {
+    background: var(--ivory);
+    color: #121514;
+    border-color: var(--ivory);
+    font-weight: 600;
+  }
+
+  /* =========================================================================
+     AI Conversation Area (June)
+     ========================================================================= */
+  .june-area {
+    flex: 1;
+    padding: 16px 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .june-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .june-identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .june-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ivory);
+    letter-spacing: -0.2px;
+  }
+  .june-state-text {
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .audio-controls {
+    display: none;
+    gap: 6px;
+  }
+  .audio-controls.show { display: flex; }
+  .tiny-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ivory);
+    border-radius: var(--radius-pill);
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .june-message {
+    padding-left: 28px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: rgba(247, 245, 236, 0.92);
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  /* =========================================================================
+     Input Bar + Bottom 3-Button Controls
+     ========================================================================= */
+  .bottom-zone {
+    padding: 6px 16px calc(env(safe-area-inset-bottom) + 18px);
+  }
+  .ask-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 4px 6px 4px 16px;
+  }
+  .ask-pill input {
+    flex: 1;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--ivory);
+    font-size: 14px;
+    outline: none;
+  }
+  .ask-pill input::placeholder { color: var(--gray); }
+  .ask-send {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ivory);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .ask-send:hover { background: var(--surface-elev); }
+  .ask-send svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .dock-3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-top: 16px;
+  }
+  .dock-side {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ivory);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .dock-side:active { background: var(--surface); transform: scale(0.94); }
+  .dock-side svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  .dock-mic {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: none;
+    background: var(--yellow);
+    color: var(--forest);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(245, 215, 110, 0.25);
+    transition: transform .12s ease, box-shadow .15s ease;
+  }
+  .dock-mic:active { transform: scale(0.94); }
+  .dock-mic svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* =========================================================================
+     Voice Listening Full-Screen Overlay (Poster 3rd Phone Screen)
+     ========================================================================= */
+  .voice-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: radial-gradient(circle at 50% 45%, rgba(24, 39, 31, 0.85), var(--bg-app) 70%);
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 34px);
+  }
+  .voice-overlay.open { display: flex; }
+
+  .voice-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+  .halo-stage {
+    position: relative;
+    width: 190px;
+    height: 190px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .viewer img { width: 100%; height: 100%; object-fit: contain; display: none; }
-  .viewer .placeholder { text-align: center; color: var(--muted); padding: 20px; font-size: 14px; line-height: 1.5; }
-  .badge-live {
-    position: absolute; top: 10px; left: 10px;
-    background: rgba(239,68,68,.9); color: #fff; font-size: 11px; font-weight: 700;
-    padding: 4px 8px; border-radius: 8px; display: none;
+  .halo-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(168, 200, 120, 0.25);
+    background: radial-gradient(circle, rgba(245, 215, 110, 0.08), transparent 70%);
+    animation: halo-pulse 2.2s ease-out infinite;
   }
-  .badge-sleep {
-    position: absolute; top: 10px; right: 10px;
-    background: rgba(15,23,42,.82); color: #93c5fd; font-size: 11px;
-    padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(147,197,253,.3);
-  }
-  .row { display: flex; gap: 8px; margin-top: 10px; }
-  .btn {
-    flex: 1; padding: 13px 10px; border-radius: 12px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-size: 14px; font-weight: 600;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-  }
-  .btn:active { transform: scale(.98); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.live-on { background: var(--danger); border-color: var(--danger); color: #fff; }
-  .btn.voice { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; padding: 15px; font-size: 16px; }
-  .btn.voice.listening { background: linear-gradient(135deg, #dc2626, #ea580c); animation: pulse 1.2s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .72; } }
-
-  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .mode-btn {
-    padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
-    cursor: pointer; text-align: center;
-  }
-  .mode-btn span { display: block; font-size: 20px; margin-bottom: 4px; }
-  .mode-btn:active { background: var(--card2); }
-
-  .ask-bar { display: flex; gap: 8px; margin-top: 10px; }
-  .ask-bar input {
-    flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-size: 15px;
-  }
-  .ask-bar button {
-    padding: 0 16px; border-radius: 12px; border: none;
-    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+  .halo-ring.r1 { width: 120px; height: 120px; }
+  .halo-ring.r2 { width: 176px; height: 176px; animation-delay: 0.7s; }
+  @keyframes halo-pulse {
+    0% { transform: scale(0.86); opacity: 0.75; }
+    100% { transform: scale(1.18); opacity: 0; }
   }
 
-  .answer-card {
-    margin-top: 12px; background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px;
+  .voice-status {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ivory);
+    letter-spacing: -0.2px;
   }
-  .answer-head {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px; font-size: 12px; color: var(--muted);
+  .waveform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 36px;
   }
-  .answer-text { font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; }
-  .tts-btn {
-    background: var(--card2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  .waveform i {
+    display: block;
+    width: 3px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--yellow);
+    opacity: 0.85;
+    animation: wave-bar 0.9s ease-in-out infinite;
+  }
+  .waveform i:nth-child(odd) { background: var(--green); }
+  .waveform i:nth-child(2n) { animation-delay: 0.15s; }
+  .waveform i:nth-child(3n) { animation-delay: 0.3s; }
+  .waveform i:nth-child(4n) { animation-delay: 0.45s; }
+  .waveform i:nth-child(5n) { animation-delay: 0.6s; }
+  @keyframes wave-bar {
+    0%, 100% { height: 7px; opacity: 0.45; }
+    50% { height: 30px; opacity: 1; }
   }
 
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,.72);
-    display: none; align-items: flex-end; justify-content: center; z-index: 99;
+  .voice-stop-wrap { display: flex; justify-content: center; }
+  .voice-stop {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-elev);
+    color: var(--ivory);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
   }
-  .modal-bg.open { display: flex; }
-  .modal {
-    width: 100%; max-width: 520px; background: #131722;
-    border-top-left-radius: 20px; border-top-right-radius: 20px;
+  .voice-stop::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--ivory);
+  }
+
+  /* =========================================================================
+     Splash / Loading Overlay (Poster 1st Phone Screen)
+     ========================================================================= */
+  .splash-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background:
+      radial-gradient(circle at 22% 88%, rgba(168, 200, 120, 0.22), transparent 40%),
+      radial-gradient(circle at 75% 84%, rgba(245, 215, 110, 0.12), transparent 36%),
+      var(--forest);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .splash-overlay.open { display: flex; }
+  .splash-title { font-size: 32px; font-weight: 600; letter-spacing: -0.8px; color: var(--ivory); margin: 4px 0 0; }
+  .splash-sub { font-size: 14px; color: rgba(247, 245, 236, 0.72); letter-spacing: 0.04em; margin: 0; }
+
+  /* =========================================================================
+     Sheets (History & Settings & Brand Kit)
+     ========================================================================= */
+  .sheet-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+    background: rgba(8, 14, 10, 0.65);
+    display: none;
+    align-items: flex-end;
+  }
+  .sheet-bg.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-height: 82%;
+    background: var(--surface);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
     border-top: 1px solid var(--border);
-    padding: 18px 16px calc(env(safe-area-inset-bottom) + 20px);
-    max-height: 88vh; overflow-y: auto;
+    padding: 18px 18px calc(env(safe-area-inset-bottom) + 20px);
+    overflow-y: auto;
   }
-  .modal h3 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+
   .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field label { display: block; font-size: 12px; color: var(--gray); margin-bottom: 5px; }
   .field input, .field select {
-    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: #0b0d12; color: var(--text); font-size: 15px;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-app);
+    color: var(--ivory);
+    font-size: 14px;
   }
-  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
-  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
-</style>
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .primary-btn {
+    width: 100%;
+    height: 44px;
+    margin-top: 12px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: var(--yellow);
+    color: var(--forest);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .hist-card {
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .hist-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray); margin-bottom: 6px; }
+  .hist-text { font-size: 14px; line-height: 1.55; color: var(--ivory); }
+
+  </style>
 </head>
 <body>
-<header>
-  <div class="brand">🕶️ HeyJune <span id="connPill" class="pill">연결 확인 중</span></div>
-  <button class="icon-btn" onclick="openSettings()">⚙️ 설정</button>
-</header>
 
-<div class="viewer">
-  <div id="liveBadge" class="badge-live">● LIVE 프리뷰</div>
-  <div id="sleepBadge" class="badge-sleep">💤 카메라 슬립 (저발열)</div>
-  <img id="photoView" alt="HeyJune Camera">
-  <div id="placeholder" class="placeholder">
-    프라이버시·저발열을 위해<br>카메라가 <b>슬립(OFF)</b> 상태입니다.<br><br>
-    아래 버튼을 누를 때만 1장 촬영하거나<br>실시간 프리뷰를 켭니다.
+<main class="app-shell">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand-lockup">
+      <svg id="headerSun" class="june-sun state-idle" width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+        <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+        <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+        <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+        <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+        <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+      </svg>
+      <span class="brand-wordmark">HeyJune</span>
+    </div>
+    <div class="topbar-right">
+      <div class="conn-pill">
+        <span id="connDot" class="conn-dot"></span>
+        <span id="connLabel">연결 확인</span>
+      </div>
+      <button class="gear-btn" onclick="openSettings()" aria-label="설정">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Camera Preview -->
+  <section class="camera-section">
+    <div class="viewfinder" onclick="togglePreview()" title="탭하여 실시간 프리뷰 켜기/끄기">
+      <img id="photoView" alt="HeyJune Camera">
+      <div id="vfIdle" class="vf-idle">
+        <svg class="june-sun state-idle" width="38" height="38" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+        </svg>
+        <p>카메라 대기 중</p>
+        <span>화면을 탭하면 프리뷰를 켭니다</span>
+      </div>
+      <div class="vf-corner vf-tl"></div>
+      <div class="vf-corner vf-tr"></div>
+      <div class="vf-corner vf-bl"></div>
+      <div class="vf-corner vf-br"></div>
+      <div id="vfBadge" class="vf-badge">대기 중</div>
+    </div>
+  </section>
+
+  <!-- 3 Core Features -->
+  <div class="mode-row">
+    <button class="mode-pill active" data-mode="scene" onclick="analyzeMode('scene', this)">장면 설명</button>
+    <button class="mode-pill" data-mode="object" onclick="analyzeMode('object', this)">사물 인식</button>
+    <button class="mode-pill" data-mode="ocr" onclick="analyzeMode('ocr', this)">읽기·번역</button>
   </div>
-</div>
 
-<div class="row">
-  <button id="previewBtn" class="btn" onclick="togglePreview()">📹 프리뷰 켜기</button>
-  <button class="btn" onclick="captureOnly()">📸 1장 촬영</button>
-</div>
+  <!-- AI Conversation Area: June -->
+  <section class="june-area">
+    <div class="june-header">
+      <div class="june-identity">
+        <svg id="juneSun" class="june-sun state-idle" width="20" height="20" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+        </svg>
+        <span class="june-name">June</span>
+        <span id="juneStateText" class="june-state-text"></span>
+      </div>
+      <div id="audioControls" class="audio-controls">
+        <button class="tiny-btn" onclick="speakAnswer()">다시 듣기</button>
+        <button class="tiny-btn" onclick="stopSpeak()">중지</button>
+      </div>
+    </div>
+    <div id="answerText" class="june-message">지금 보이는 장면을 설명해드릴까요?</div>
+  </section>
 
-<div class="modes">
-  <button class="mode-btn" onclick="analyzeMode('scene')"><span>👁️</span>장면 설명</button>
-  <button class="mode-btn" onclick="analyzeMode('object')"><span>🔍</span>사물·장소</button>
-  <button class="mode-btn" onclick="analyzeMode('ocr')"><span>📖</span>OCR·번역</button>
-</div>
+  <!-- Fixed Bottom Input & 3 Core Controls -->
+  <footer class="bottom-zone">
+    <div class="ask-pill">
+      <input id="textPrompt" type="text" placeholder="June에게 물어보기..." onkeydown="if(event.key==='Enter')askText()">
+      <button class="ask-send" onclick="askText()" aria-label="질문 전송">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
 
-<div class="row">
-  <button id="voiceBtn" class="btn voice" onclick="toggleVoiceAsk()">🎤 HeyJune, 말로 질문하기</button>
-</div>
+    <div class="dock-3">
+      <button class="dock-side" onclick="captureOnly()" aria-label="촬영" title="1장 촬영">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
 
-<div class="ask-bar">
-  <input id="textPrompt" type="text" placeholder="직접 질문 입력 (예: 이거 유통기한 언제야?)">
-  <button onclick="askText()">전송</button>
-</div>
+      <button id="voiceBtn" class="dock-mic" onclick="startVoiceAsk()" aria-label="음성 입력" title="June에게 말하기">
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
 
-<div class="answer-card">
-  <div class="answer-head">
-    <span id="metaInfo">대기 중</span>
-    <div>
-      <button class="tts-btn" onclick="speakAnswer()">🔊 다시 듣기</button>
-      <button class="tts-btn" onclick="stopSpeak()">⏹ 중지</button>
+      <button class="dock-side" onclick="openHistory()" aria-label="대화 기록" title="대화 기록">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Voice Listening Overlay -->
+  <div id="voiceOverlay" class="voice-overlay">
+    <div class="topbar">
+      <div class="brand-lockup">
+        <svg class="june-sun state-listening" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+        </svg>
+        <span class="brand-wordmark">HeyJune</span>
+      </div>
+    </div>
+
+    <div class="voice-center">
+      <div class="halo-stage">
+        <div class="halo-ring r1"></div>
+        <div class="halo-ring r2"></div>
+        <svg class="june-sun state-listening" width="76" height="76" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+        </svg>
+      </div>
+      <div id="voiceStatus" class="voice-status">듣고 있어요...</div>
+      <div class="waveform" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </div>
+
+    <div class="voice-stop-wrap">
+      <button class="voice-stop" onclick="stopVoiceAsk()" aria-label="음성 입력 중지"></button>
     </div>
   </div>
-  <div id="answerText" class="answer-text">설정(⚙️)에서 OpenAI 또는 Gemini API 키를 입력한 뒤 버튼을 눌러 시작하세요.</div>
-</div>
 
-<!-- Settings Modal -->
-<div id="settingsModal" class="modal-bg" onclick="if(event.target===this)closeSettings()">
-  <div class="modal">
-    <h3>⚙️ HeyJune 설정 <button class="tts-btn" onclick="closeSettings()">닫기</button></h3>
+  <!-- Splash / Loading Overlay -->
+  <div id="splashOverlay" class="splash-overlay" onclick="toggleSplash()">
+    <svg class="june-sun state-idle" width="68" height="68" viewBox="0 0 100 100" aria-hidden="true">
+      <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+      <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+      <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+      <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+      <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+      <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+    </svg>
+    <h1 class="splash-title">HeyJune</h1>
+    <p class="splash-sub">See more. Feel more.</p>
+  </div>
 
-    <div class="field">
-      <label>브리지 서버 주소 (GitHub Pages 접속 시 HTTPS 터널 주소)</label>
-      <input id="cfgBridge" placeholder="https://xxxx.trycloudflare.com (로컬 접속 시 비움)">
-      <div class="hint">터널 주소로 직접 열었을 때는 비워 두면 됩니다.</div>
-    </div>
-
-    <div class="field">
-      <label>XIAO 안경 주소 (IP 또는 myglass.local)</label>
-      <input id="cfgHost" placeholder="myglass.local 또는 192.168.x.x">
-      <div class="hint">안경 Wi-Fi 변경: <a id="wifiSetupLink" href="#" target="_blank" style="color:#60a5fa">XIAO Wi-Fi 설정 페이지 열기</a></div>
-    </div>
-
-    <div class="field">
-      <label>AI 제공자</label>
-      <select id="cfgProvider" onchange="onProviderChange()">
-        <option value="gemini">Google Gemini (무료 티어 지원 · 추천)</option>
-        <option value="openai">OpenAI (GPT-4o-mini / GPT-4o)</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>모델</label>
-      <select id="cfgModel"></select>
-    </div>
-
-    <div class="field">
-      <label>API 키 (이 아이폰 브라우저에만 저장됨)</label>
-      <input id="cfgApiKey" type="password" placeholder="AIza... 또는 sk-...">
-    </div>
-
-    <div class="field">
-      <label>카메라 해상도</label>
-      <select id="cfgRes">
-        <option value="vga">VGA (640×480) - 가장 빠름</option>
-        <option value="svga">SVGA (800×600) - 추천 (OCR·균형)</option>
-        <option value="xga">XGA (1024×768) - 고화질 글자 읽기</option>
-      </select>
-    </div>
-
-    <div class="toggle-row">
-      <span>화면 상하 반전 (안경 장착 방향 보정)</span>
-      <input id="cfgVflip" type="checkbox">
-    </div>
-    <div class="toggle-row">
-      <span>답변 자동 음성 안내 (에어팟/스피커 TTS)</span>
-      <input id="cfgAutoTts" type="checkbox" checked>
-    </div>
-
-    <div class="row" style="margin-top:14px">
-      <button class="btn primary" onclick="saveSettings()">저장 및 적용</button>
+  <!-- History Sheet -->
+  <div id="historySheet" class="sheet-bg" onclick="if(event.target===this)closeHistory()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>대화 기록</h3>
+        <div style="display:flex;gap:6px">
+          <button class="tiny-btn" onclick="clearHistory()">비우기</button>
+          <button class="tiny-btn" onclick="closeHistory()">닫기</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
     </div>
   </div>
-</div>
+
+  <!-- Settings Sheet -->
+  <div id="settingsSheet" class="sheet-bg" onclick="if(event.target===this)closeSettings()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>HeyJune 설정</h3>
+        <button class="tiny-btn" onclick="closeSettings()">닫기</button>
+      </div>
+      <div class="field">
+        <label>브리지 서버 주소</label>
+        <input id="cfgBridge" placeholder="https://xxxx.trycloudflare.com">
+      </div>
+      <div class="field">
+        <label>XIAO 안경 주소 (IP 또는 myglass.local)</label>
+        <input id="cfgHost" placeholder="myglass.local">
+      </div>
+      <div class="field">
+        <label>AI 제공자</label>
+        <select id="cfgProvider" onchange="onProviderChange()">
+          <option value="gemini">Google Gemini (무료 티어 지원)</option>
+          <option value="openai">OpenAI (GPT-4o-mini / GPT-4o)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>모델</label>
+        <select id="cfgModel"></select>
+      </div>
+      <div class="field">
+        <label>API 키 (이 기기 브라우저에만 저장)</label>
+        <input id="cfgApiKey" type="password" placeholder="AIza... 또는 sk-...">
+      </div>
+      <div class="field">
+        <label>카메라 해상도</label>
+        <select id="cfgRes">
+          <option value="vga">VGA (640 × 480)</option>
+          <option value="svga">SVGA (800 × 600) · 권장</option>
+          <option value="xga">XGA (1024 × 768)</option>
+        </select>
+      </div>
+      <div class="toggle-row">
+        <span>화면 상하 반전</span>
+        <input id="cfgVflip" type="checkbox">
+      </div>
+      <div class="toggle-row">
+        <span>답변 자동 음성 안내 (에어팟/스피커)</span>
+        <input id="cfgAutoTts" type="checkbox" checked>
+      </div>
+      <button class="primary-btn" onclick="saveSettings()">저장 및 적용</button>
+    </div>
+  </div>
+</main>
 
 <script>
-const DEFAULT_BRIDGE_FOR_GH = "https://avenue-twins-shadow-infrared.trycloudflare.com";
-const IS_GH_PAGES = location.hostname.endsWith("github.io");
-
 const MODELS = {
   gemini: [
-    { id: "gemini-2.5-flash", label: "gemini-2.5-flash (빠름·무료 티어 추천)" },
+    { id: "gemini-2.5-flash", label: "gemini-2.5-flash (빠름 · 무료 티어)" },
     { id: "gemini-2.5-pro", label: "gemini-2.5-pro (고정밀)" }
   ],
   openai: [
-    { id: "gpt-4o-mini", label: "gpt-4o-mini (빠름·저렴)" },
+    { id: "gpt-4o-mini", label: "gpt-4o-mini (빠름 · 저비용)" },
     { id: "gpt-4o", label: "gpt-4o (고정밀)" }
   ]
 };
 
 const PROMPTS = {
-  scene: "지금 내 앞에 보이는 장면을 한국어로 2~3문장으로 자연스럽게 설명해줘.",
-  object: "사진 중앙에 있는 주요 사물이나 장소가 무엇인지 핵심만 한국어로 알려줘.",
-  ocr: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘. 글자가 없으면 없다고 말해줘."
+  scene: { label: "장면 설명", text: "지금 내 앞에 보이는 장면을 한국어로 2~3문장으로 자연스럽게 설명해줘." },
+  object: { label: "사물 인식", text: "사진 중앙에 있는 주요 사물이나 장소가 무엇인지 핵심만 한국어로 알려줘." },
+  ocr: { label: "읽기·번역", text: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘. 글자가 없으면 없다고 말해줘." }
 };
 
-// Support ?bridge=https://... auto-config
 const urlParams = new URLSearchParams(location.search);
 if (urlParams.get("bridge")) {
   localStorage.setItem("hj_bridge", urlParams.get("bridge").replace(/\/+$/, ""));
 }
 
 let cfg = {
-  bridge: localStorage.getItem("hj_bridge") ?? (IS_GH_PAGES ? DEFAULT_BRIDGE_FOR_GH : ""),
+  bridge: localStorage.getItem("hj_bridge") || "",
   host: localStorage.getItem("hj_host") || "myglass.local",
   provider: localStorage.getItem("hj_provider") || "gemini",
   model: localStorage.getItem("hj_model") || "gemini-2.5-flash",
@@ -285,107 +905,56 @@ let cfg = {
   autoTts: localStorage.getItem("hj_autotts") !== "0"
 };
 
-function apiUrl(path) {
-  const base = (cfg.bridge || "").trim().replace(/\/+$/, "");
-  return base + path;
-}
-
 let previewOn = false;
 let lastAnswer = "";
+let historyItems = [];
 let recognition = null;
 let isListening = false;
 
-function populateModels(provider, selected) {
-  const sel = document.getElementById("cfgModel");
-  sel.innerHTML = "";
-  (MODELS[provider] || MODELS.gemini).forEach(m => {
-    const opt = document.createElement("option");
-    opt.value = m.id;
-    opt.textContent = m.label;
-    if (m.id === selected) opt.selected = true;
-    sel.appendChild(opt);
-  });
+function apiUrl(path) {
+  return (cfg.bridge || "").trim().replace(/\/+$/, "") + path;
 }
 
-function onProviderChange() {
-  const p = document.getElementById("cfgProvider").value;
-  populateModels(p, MODELS[p][0].id);
+/* Unified June Sun state controller */
+function setAppState(state, statusMsg) {
+  const cls = "june-sun state-" + state;
+  document.getElementById("headerSun").setAttribute("class", cls);
+  document.getElementById("juneSun").setAttribute("class", cls);
+  document.getElementById("juneStateText").textContent = statusMsg || "";
 }
 
-function openSettings() {
-  document.getElementById("cfgBridge").value = cfg.bridge;
-  document.getElementById("cfgHost").value = cfg.host;
-  document.getElementById("cfgProvider").value = cfg.provider;
-  populateModels(cfg.provider, cfg.model);
-  document.getElementById("cfgApiKey").value = cfg.apiKey;
-  document.getElementById("cfgRes").value = cfg.res;
-  document.getElementById("cfgVflip").checked = cfg.vflip;
-  document.getElementById("cfgAutoTts").checked = cfg.autoTts;
-  document.getElementById("wifiSetupLink").href = `http://${cfg.host}/setup`;
-  document.getElementById("settingsModal").classList.add("open");
-}
-
-function closeSettings() {
-  document.getElementById("settingsModal").classList.remove("open");
-}
-
-async function saveSettings() {
-  cfg.bridge = document.getElementById("cfgBridge").value.trim().replace(/\/+$/, "");
-  cfg.host = document.getElementById("cfgHost").value.trim() || "myglass.local";
-  cfg.provider = document.getElementById("cfgProvider").value;
-  cfg.model = document.getElementById("cfgModel").value;
-  cfg.apiKey = document.getElementById("cfgApiKey").value.trim();
-  cfg.res = document.getElementById("cfgRes").value;
-  cfg.vflip = document.getElementById("cfgVflip").checked;
-  cfg.autoTts = document.getElementById("cfgAutoTts").checked;
-
-  localStorage.setItem("hj_bridge", cfg.bridge);
-  localStorage.setItem("hj_host", cfg.host);
-  localStorage.setItem("hj_provider", cfg.provider);
-  localStorage.setItem("hj_model", cfg.model);
-  localStorage.setItem("hj_apikey", cfg.apiKey);
-  localStorage.setItem("hj_res", cfg.res);
-  localStorage.setItem("hj_vflip", cfg.vflip ? "1" : "0");
-  localStorage.setItem("hj_autotts", cfg.autoTts ? "1" : "0");
-
-  closeSettings();
-  try {
-    await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}`));
-  } catch (e) {}
-  checkStatus();
-}
-
+/* Camera & Connection */
 async function checkStatus() {
-  const pill = document.getElementById("connPill");
-  const sleepBadge = document.getElementById("sleepBadge");
+  const dot = document.getElementById("connDot");
+  const label = document.getElementById("connLabel");
+  const badge = document.getElementById("vfBadge");
   try {
     const r = await fetch(apiUrl(`/api/glass/status?host=${encodeURIComponent(cfg.host)}`));
     if (!r.ok) throw new Error();
     const d = await r.json();
-    pill.textContent = `연결됨 (${d.resolution.toUpperCase()})`;
-    pill.className = "pill ok";
-    sleepBadge.textContent = d.camera_sleeping ? "💤 카메라 슬립 (저발열)" : "🔥 카메라 활성";
+    dot.className = "conn-dot ok";
+    label.textContent = "연결됨";
+    if (!previewOn) {
+      badge.className = "vf-badge";
+      badge.textContent = d.camera_sleeping ? "대기 중" : "준비됨";
+    }
   } catch (e) {
-    pill.textContent = "안경 미연결";
-    pill.className = "pill err";
+    dot.className = "conn-dot err";
+    label.textContent = "오프라인";
   }
 }
 
 function togglePreview() {
   const img = document.getElementById("photoView");
-  const ph = document.getElementById("placeholder");
-  const btn = document.getElementById("previewBtn");
-  const badge = document.getElementById("liveBadge");
-
+  const idle = document.getElementById("vfIdle");
+  const badge = document.getElementById("vfBadge");
   if (!previewOn) {
     previewOn = true;
     img.src = apiUrl(`/api/glass/stream?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`);
     img.style.display = "block";
-    ph.style.display = "none";
-    badge.style.display = "block";
-    btn.textContent = "⏹ 프리뷰 끄기 (슬립)";
-    btn.classList.add("live-on");
-    document.getElementById("sleepBadge").textContent = "🔥 카메라 활성";
+    idle.style.display = "none";
+    badge.className = "vf-badge live";
+    badge.textContent = "실시간 프리뷰";
   } else {
     stopPreview();
   }
@@ -394,44 +963,36 @@ function togglePreview() {
 function stopPreview() {
   if (!previewOn) return;
   previewOn = false;
-  const img = document.getElementById("photoView");
-  img.src = "";
-  document.getElementById("liveBadge").style.display = "none";
-  const btn = document.getElementById("previewBtn");
-  btn.textContent = "📹 프리뷰 켜기";
-  btn.classList.remove("live-on");
-  setTimeout(checkStatus, 400);
+  document.getElementById("photoView").src = "";
+  const badge = document.getElementById("vfBadge");
+  badge.className = "vf-badge";
+  badge.textContent = "대기 중";
+  setTimeout(checkStatus, 350);
 }
 
 async function captureOnly() {
   stopPreview();
-  const img = document.getElementById("photoView");
-  const ph = document.getElementById("placeholder");
-  document.getElementById("metaInfo").textContent = "📸 촬영 중...";
+  setAppState("analyzing", "촬영 중...");
   try {
     const r = await fetch(apiUrl(`/api/glass/capture?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`));
     if (!r.ok) throw new Error("촬영 실패");
     const blob = await r.blob();
+    const img = document.getElementById("photoView");
     img.src = URL.createObjectURL(blob);
     img.style.display = "block";
-    ph.style.display = "none";
-    document.getElementById("metaInfo").textContent = `📸 촬영 완료 (${(blob.size/1024).toFixed(1)} KB) · 카메라 슬립 복귀`;
-    setTimeout(checkStatus, 300);
+    document.getElementById("vfIdle").style.display = "none";
+    setAppState("idle", "촬영 완료");
   } catch (e) {
-    document.getElementById("metaInfo").textContent = "❌ 촬영 실패: 안경 Wi-Fi/브리지 주소를 확인하세요";
+    setAppState("idle", "연결을 확인해주세요");
   }
 }
 
-async function runAnalyze(promptText) {
-  if (!cfg.apiKey) {
-    openSettings();
-    return;
-  }
+/* AI Analysis */
+async function runAnalyze(promptText, labelText) {
+  if (!cfg.apiKey) { openSettings(); return; }
   stopPreview();
-  const meta = document.getElementById("metaInfo");
-  const ans = document.getElementById("answerText");
-  meta.textContent = `⏳ 촬영 및 ${cfg.provider.toUpperCase()} 분석 중...`;
-  ans.textContent = "사진을 찍고 분석하는 중입니다...";
+  setAppState("analyzing", "살펴보는 중...");
+  document.getElementById("answerText").textContent = "눈앞의 장면을 살펴보고 있어요...";
 
   try {
     const r = await fetch(apiUrl("/api/analyze"), {
@@ -451,21 +1012,32 @@ async function runAnalyze(promptText) {
     const img = document.getElementById("photoView");
     img.src = d.image_data_url;
     img.style.display = "block";
-    document.getElementById("placeholder").style.display = "none";
+    document.getElementById("vfIdle").style.display = "none";
 
     lastAnswer = d.answer;
-    ans.textContent = d.answer;
-    meta.textContent = `✅ ${cfg.model} · ${(d.bytes/1024).toFixed(1)}KB · ${(d.elapsed_ms/1000).toFixed(1)}초`;
+    document.getElementById("answerText").textContent = d.answer;
+    document.getElementById("audioControls").classList.add("show");
+    historyItems.unshift({
+      q: labelText || promptText,
+      a: d.answer,
+      img: d.image_data_url,
+      time: new Date().toTimeString().slice(0, 5)
+    });
+    if (historyItems.length > 20) historyItems.pop();
+
     if (cfg.autoTts) speakAnswer();
-    setTimeout(checkStatus, 300);
+    else setAppState("idle", "");
   } catch (e) {
-    meta.textContent = "❌ 오류";
-    ans.textContent = e.message;
+    setAppState("idle", "");
+    document.getElementById("answerText").textContent = e.message;
   }
 }
 
-function analyzeMode(mode) {
-  runAnalyze(PROMPTS[mode]);
+function analyzeMode(mode, btn) {
+  document.querySelectorAll(".mode-pill").forEach(p => p.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const m = PROMPTS[mode];
+  runAnalyze(m.text, m.label);
 }
 
 function askText() {
@@ -473,66 +1045,152 @@ function askText() {
   const q = inp.value.trim();
   if (!q) return;
   inp.value = "";
-  runAnalyze(q);
+  runAnalyze(q, q);
 }
 
+/* Voice Input & TTS Output */
 function speakAnswer() {
   if (!lastAnswer || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(lastAnswer);
   u.lang = "ko-KR";
-  u.rate = 1.05;
+  u.rate = 1.04;
+  u.onstart = () => setAppState("speaking", "답변 중");
+  u.onend = () => setAppState("idle", "");
+  u.onerror = () => setAppState("idle", "");
   window.speechSynthesis.speak(u);
 }
 
 function stopSpeak() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  setAppState("idle", "");
 }
 
-function toggleVoiceAsk() {
+function startVoiceAsk() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
-    alert("이 브라우저에서 음성 인식을 지원하지 않습니다. 아이폰 Safari(HTTPS)에서 접속해 주세요.");
-    return;
-  }
-  const btn = document.getElementById("voiceBtn");
-  if (isListening && recognition) {
-    recognition.stop();
+    document.getElementById("voiceOverlay").classList.add("open");
+    document.getElementById("voiceStatus").textContent = "Safari(HTTPS)에서 음성 인식을 지원합니다";
     return;
   }
   stopSpeak();
-  if ("speechSynthesis" in window) {
-    const unlock = new SpeechSynthesisUtterance("");
-    window.speechSynthesis.speak(unlock);
-  }
+  if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 
   recognition = new SR();
   recognition.lang = "ko-KR";
   recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
   recognition.onstart = () => {
     isListening = true;
-    btn.classList.add("listening");
-    btn.textContent = "🎙️ 듣는 중... 질문해 주세요";
+    setAppState("listening", "듣고 있어요...");
+    document.getElementById("voiceStatus").textContent = "듣고 있어요...";
+    document.getElementById("voiceOverlay").classList.add("open");
   };
   recognition.onresult = (e) => {
-    const transcript = e.results[0][0].transcript;
-    document.getElementById("textPrompt").value = transcript;
-    runAnalyze(transcript);
+    const text = e.results[0][0].transcript;
+    document.getElementById("voiceOverlay").classList.remove("open");
+    runAnalyze(text, text);
   };
-  recognition.onerror = (e) => {
-    document.getElementById("metaInfo").textContent = "🎤 음성 인식 오류: " + e.error;
+  recognition.onerror = () => {
+    document.getElementById("voiceOverlay").classList.remove("open");
+    setAppState("idle", "");
   };
   recognition.onend = () => {
     isListening = false;
-    btn.classList.remove("listening");
-    btn.textContent = "🎤 HeyJune, 말로 질문하기";
+    document.getElementById("voiceOverlay").classList.remove("open");
   };
   recognition.start();
 }
 
-checkStatus();
+function stopVoiceAsk() {
+  if (recognition && isListening) recognition.stop();
+  document.getElementById("voiceOverlay").classList.remove("open");
+  setAppState("idle", "");
+}
+
+/* History & Settings Sheets */
+function openHistory() {
+  const box = document.getElementById("historyList");
+  if (!historyItems.length) {
+    box.innerHTML = '<p style="color:var(--gray);font-size:13px;text-align:center;padding:24px 0">아직 대화 기록이 없습니다.</p>';
+  } else {
+    box.innerHTML = historyItems.map((it, i) => `
+      <div class="hist-card" onclick="restoreHistory(${i})">
+        <div class="hist-meta"><span>${it.q}</span><span>${it.time}</span></div>
+        <div class="hist-text">${it.a}</div>
+      </div>
+    `).join("");
+  }
+  document.getElementById("historySheet").classList.add("open");
+}
+function closeHistory() { document.getElementById("historySheet").classList.remove("open"); }
+function clearHistory() { historyItems = []; openHistory(); }
+function restoreHistory(i) {
+  const it = historyItems[i];
+  if (!it) return;
+  if (it.img) {
+    const img = document.getElementById("photoView");
+    img.src = it.img;
+    img.style.display = "block";
+    document.getElementById("vfIdle").style.display = "none";
+  }
+  lastAnswer = it.a;
+  document.getElementById("answerText").textContent = it.a;
+  document.getElementById("audioControls").classList.add("show");
+  closeHistory();
+}
+
+function populateModels(p, sel) {
+  const el = document.getElementById("cfgModel");
+  el.innerHTML = "";
+  (MODELS[p] || MODELS.gemini).forEach(m => {
+    const o = document.createElement("option");
+    o.value = m.id; o.textContent = m.label;
+    if (m.id === sel) o.selected = true;
+    el.appendChild(o);
+  });
+}
+function onProviderChange() {
+  const p = document.getElementById("cfgProvider").value;
+  populateModels(p, MODELS[p][0].id);
+}
+function openSettings() {
+  document.getElementById("cfgBridge").value = cfg.bridge;
+  document.getElementById("cfgHost").value = cfg.host;
+  document.getElementById("cfgProvider").value = cfg.provider;
+  populateModels(cfg.provider, cfg.model);
+  document.getElementById("cfgApiKey").value = cfg.apiKey;
+  document.getElementById("cfgRes").value = cfg.res;
+  document.getElementById("cfgVflip").checked = cfg.vflip;
+  document.getElementById("cfgAutoTts").checked = cfg.autoTts;
+  document.getElementById("settingsSheet").classList.add("open");
+}
+function closeSettings() { document.getElementById("settingsSheet").classList.remove("open"); }
+async function saveSettings() {
+  cfg.bridge = document.getElementById("cfgBridge").value.trim().replace(/\/+$/, "");
+  cfg.host = document.getElementById("cfgHost").value.trim() || "myglass.local";
+  cfg.provider = document.getElementById("cfgProvider").value;
+  cfg.model = document.getElementById("cfgModel").value;
+  cfg.apiKey = document.getElementById("cfgApiKey").value.trim();
+  cfg.res = document.getElementById("cfgRes").value;
+  cfg.vflip = document.getElementById("cfgVflip").checked;
+  cfg.autoTts = document.getElementById("cfgAutoTts").checked;
+  localStorage.setItem("hj_bridge", cfg.bridge);
+  localStorage.setItem("hj_host", cfg.host);
+  localStorage.setItem("hj_provider", cfg.provider);
+  localStorage.setItem("hj_model", cfg.model);
+  localStorage.setItem("hj_apikey", cfg.apiKey);
+  localStorage.setItem("hj_res", cfg.res);
+  localStorage.setItem("hj_vflip", cfg.vflip ? "1" : "0");
+  localStorage.setItem("hj_autotts", cfg.autoTts ? "1" : "0");
+  closeSettings();
+  try { await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}`)); } catch (e) {}
+  checkStatus();
+}
+
+setAppState("connecting", "");
+checkStatus().finally(() => {
+  if (!isListening) setAppState("idle", "");
+});
 setInterval(() => { if (!previewOn) checkStatus(); }, 8000);
 </script>
 </body>
