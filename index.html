@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HeyJune">
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="./manifest.json">
+<title>HeyJune</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #151923;
+    --card2: #1e2433;
+    --accent: #3b82f6;
+    --accent2: #22c55e;
+    --danger: #ef4444;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #2a3142;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 18px);
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 2px 10px;
+  }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: #1f2937; color: var(--muted); border: 1px solid var(--border); font-weight: 600;
+  }
+  .pill.ok { background: rgba(34,197,94,.16); color: #4ade80; border-color: rgba(34,197,94,.4); }
+  .pill.err { background: rgba(239,68,68,.16); color: #f87171; border-color: rgba(239,68,68,.4); }
+  .icon-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .viewer {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: #05070a;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .viewer img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .viewer .placeholder { text-align: center; color: var(--muted); padding: 20px; font-size: 14px; line-height: 1.5; }
+  .badge-live {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(239,68,68,.9); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 4px 8px; border-radius: 8px; display: none;
+  }
+  .badge-sleep {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(15,23,42,.82); color: #93c5fd; font-size: 11px;
+    padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(147,197,253,.3);
+  }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn {
+    flex: 1; padding: 13px 10px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 14px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.live-on { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.voice { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; padding: 15px; font-size: 16px; }
+  .btn.voice.listening { background: linear-gradient(135deg, #dc2626, #ea580c); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .72; } }
+
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .mode-btn {
+    padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: center;
+  }
+  .mode-btn span { display: block; font-size: 20px; margin-bottom: 4px; }
+  .mode-btn:active { background: var(--card2); }
+
+  .ask-bar { display: flex; gap: 8px; margin-top: 10px; }
+  .ask-bar input {
+    flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 15px;
+  }
+  .ask-bar button {
+    padding: 0 16px; border-radius: 12px; border: none;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+  }
+
+  .answer-card {
+    margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+  }
+  .answer-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 12px; color: var(--muted);
+  }
+  .answer-text { font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; }
+  .tts-btn {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.72);
+    display: none; align-items: flex-end; justify-content: center; z-index: 99;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 520px; background: #131722;
+    border-top-left-radius: 20px; border-top-right-radius: 20px;
+    border-top: 1px solid var(--border);
+    padding: 18px 16px calc(env(safe-area-inset-bottom) + 20px);
+    max-height: 88vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0b0d12; color: var(--text); font-size: 15px;
+  }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🕶️ HeyJune <span id="connPill" class="pill">연결 확인 중</span></div>
+  <button class="icon-btn" onclick="openSettings()">⚙️ 설정</button>
+</header>
+
+<div class="viewer">
+  <div id="liveBadge" class="badge-live">● LIVE 프리뷰</div>
+  <div id="sleepBadge" class="badge-sleep">💤 카메라 슬립 (저발열)</div>
+  <img id="photoView" alt="HeyJune Camera">
+  <div id="placeholder" class="placeholder">
+    프라이버시·저발열을 위해<br>카메라가 <b>슬립(OFF)</b> 상태입니다.<br><br>
+    아래 버튼을 누를 때만 1장 촬영하거나<br>실시간 프리뷰를 켭니다.
+  </div>
+</div>
+
+<div class="row">
+  <button id="previewBtn" class="btn" onclick="togglePreview()">📹 프리뷰 켜기</button>
+  <button class="btn" onclick="captureOnly()">📸 1장 촬영</button>
+</div>
+
+<div class="modes">
+  <button class="mode-btn" onclick="analyzeMode('scene')"><span>👁️</span>장면 설명</button>
+  <button class="mode-btn" onclick="analyzeMode('object')"><span>🔍</span>사물·장소</button>
+  <button class="mode-btn" onclick="analyzeMode('ocr')"><span>📖</span>OCR·번역</button>
+</div>
+
+<div class="row">
+  <button id="voiceBtn" class="btn voice" onclick="toggleVoiceAsk()">🎤 HeyJune, 말로 질문하기</button>
+</div>
+
+<div class="ask-bar">
+  <input id="textPrompt" type="text" placeholder="직접 질문 입력 (예: 이거 유통기한 언제야?)">
+  <button onclick="askText()">전송</button>
+</div>
+
+<div class="answer-card">
+  <div class="answer-head">
+    <span id="metaInfo">대기 중</span>
+    <div>
+      <button class="tts-btn" onclick="speakAnswer()">🔊 다시 듣기</button>
+      <button class="tts-btn" onclick="stopSpeak()">⏹ 중지</button>
+    </div>
+  </div>
+  <div id="answerText" class="answer-text">설정(⚙️)에서 OpenAI 또는 Gemini API 키를 입력한 뒤 버튼을 눌러 시작하세요.</div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-bg" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h3>⚙️ HeyJune 설정 <button class="tts-btn" onclick="closeSettings()">닫기</button></h3>
+
+    <div class="field">
+      <label>브리지 서버 주소 (GitHub Pages 접속 시 HTTPS 터널 주소)</label>
+      <input id="cfgBridge" placeholder="https://xxxx.trycloudflare.com (로컬 접속 시 비움)">
+      <div class="hint">터널 주소로 직접 열었을 때는 비워 두면 됩니다.</div>
+    </div>
+
+    <div class="field">
+      <label>XIAO 안경 주소 (IP 또는 myglass.local)</label>
+      <input id="cfgHost" placeholder="myglass.local 또는 192.168.x.x">
+      <div class="hint">안경 Wi-Fi 변경: <a id="wifiSetupLink" href="#" target="_blank" style="color:#60a5fa">XIAO Wi-Fi 설정 페이지 열기</a></div>
+    </div>
+
+    <div class="field">
+      <label>AI 제공자</label>
+      <select id="cfgProvider" onchange="onProviderChange()">
+        <option value="gemini">Google Gemini (무료 티어 지원 · 추천)</option>
+        <option value="openai">OpenAI (GPT-4o-mini / GPT-4o)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>모델</label>
+      <select id="cfgModel"></select>
+    </div>
+
+    <div class="field">
+      <label>API 키 (이 아이폰 브라우저에만 저장됨)</label>
+      <input id="cfgApiKey" type="password" placeholder="AIza... 또는 sk-...">
+    </div>
+
+    <div class="field">
+      <label>카메라 해상도</label>
+      <select id="cfgRes">
+        <option value="vga">VGA (640×480) - 가장 빠름</option>
+        <option value="svga">SVGA (800×600) - 추천 (OCR·균형)</option>
+        <option value="xga">XGA (1024×768) - 고화질 글자 읽기</option>
+      </select>
+    </div>
+
+    <div class="toggle-row">
+      <span>화면 상하 반전 (안경 장착 방향 보정)</span>
+      <input id="cfgVflip" type="checkbox">
+    </div>
+    <div class="toggle-row">
+      <span>답변 자동 음성 안내 (에어팟/스피커 TTS)</span>
+      <input id="cfgAutoTts" type="checkbox" checked>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" onclick="saveSettings()">저장 및 적용</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_BRIDGE_FOR_GH = "https://avenue-twins-shadow-infrared.trycloudflare.com";
+const IS_GH_PAGES = location.hostname.endsWith("github.io");
+
+const MODELS = {
+  gemini: [
+    { id: "gemini-2.5-flash", label: "gemini-2.5-flash (빠름·무료 티어 추천)" },
+    { id: "gemini-2.5-pro", label: "gemini-2.5-pro (고정밀)" }
+  ],
+  openai: [
+    { id: "gpt-4o-mini", label: "gpt-4o-mini (빠름·저렴)" },
+    { id: "gpt-4o", label: "gpt-4o (고정밀)" }
+  ]
+};
+
+const PROMPTS = {
+  scene: "지금 내 앞에 보이는 장면을 한국어로 2~3문장으로 자연스럽게 설명해줘.",
+  object: "사진 중앙에 있는 주요 사물이나 장소가 무엇인지 핵심만 한국어로 알려줘.",
+  ocr: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘. 글자가 없으면 없다고 말해줘."
+};
+
+// Support ?bridge=https://... auto-config
+const urlParams = new URLSearchParams(location.search);
+if (urlParams.get("bridge")) {
+  localStorage.setItem("hj_bridge", urlParams.get("bridge").replace(/\/+$/, ""));
+}
+
+let cfg = {
+  bridge: localStorage.getItem("hj_bridge") ?? (IS_GH_PAGES ? DEFAULT_BRIDGE_FOR_GH : ""),
+  host: localStorage.getItem("hj_host") || "myglass.local",
+  provider: localStorage.getItem("hj_provider") || "gemini",
+  model: localStorage.getItem("hj_model") || "gemini-2.5-flash",
+  apiKey: localStorage.getItem("hj_apikey") || "",
+  res: localStorage.getItem("hj_res") || "svga",
+  vflip: localStorage.getItem("hj_vflip") === "1",
+  autoTts: localStorage.getItem("hj_autotts") !== "0"
+};
+
+function apiUrl(path) {
+  const base = (cfg.bridge || "").trim().replace(/\/+$/, "");
+  return base + path;
+}
+
+let previewOn = false;
+let lastAnswer = "";
+let recognition = null;
+let isListening = false;
+
+function populateModels(provider, selected) {
+  const sel = document.getElementById("cfgModel");
+  sel.innerHTML = "";
+  (MODELS[provider] || MODELS.gemini).forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = m.label;
+    if (m.id === selected) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function onProviderChange() {
+  const p = document.getElementById("cfgProvider").value;
+  populateModels(p, MODELS[p][0].id);
+}
+
+function openSettings() {
+  document.getElementById("cfgBridge").value = cfg.bridge;
+  document.getElementById("cfgHost").value = cfg.host;
+  document.getElementById("cfgProvider").value = cfg.provider;
+  populateModels(cfg.provider, cfg.model);
+  document.getElementById("cfgApiKey").value = cfg.apiKey;
+  document.getElementById("cfgRes").value = cfg.res;
+  document.getElementById("cfgVflip").checked = cfg.vflip;
+  document.getElementById("cfgAutoTts").checked = cfg.autoTts;
+  document.getElementById("wifiSetupLink").href = `http://${cfg.host}/setup`;
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function closeSettings() {
+  document.getElementById("settingsModal").classList.remove("open");
+}
+
+async function saveSettings() {
+  cfg.bridge = document.getElementById("cfgBridge").value.trim().replace(/\/+$/, "");
+  cfg.host = document.getElementById("cfgHost").value.trim() || "myglass.local";
+  cfg.provider = document.getElementById("cfgProvider").value;
+  cfg.model = document.getElementById("cfgModel").value;
+  cfg.apiKey = document.getElementById("cfgApiKey").value.trim();
+  cfg.res = document.getElementById("cfgRes").value;
+  cfg.vflip = document.getElementById("cfgVflip").checked;
+  cfg.autoTts = document.getElementById("cfgAutoTts").checked;
+
+  localStorage.setItem("hj_bridge", cfg.bridge);
+  localStorage.setItem("hj_host", cfg.host);
+  localStorage.setItem("hj_provider", cfg.provider);
+  localStorage.setItem("hj_model", cfg.model);
+  localStorage.setItem("hj_apikey", cfg.apiKey);
+  localStorage.setItem("hj_res", cfg.res);
+  localStorage.setItem("hj_vflip", cfg.vflip ? "1" : "0");
+  localStorage.setItem("hj_autotts", cfg.autoTts ? "1" : "0");
+
+  closeSettings();
+  try {
+    await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}`));
+  } catch (e) {}
+  checkStatus();
+}
+
+async function checkStatus() {
+  const pill = document.getElementById("connPill");
+  const sleepBadge = document.getElementById("sleepBadge");
+  try {
+    const r = await fetch(apiUrl(`/api/glass/status?host=${encodeURIComponent(cfg.host)}`));
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    pill.textContent = `연결됨 (${d.resolution.toUpperCase()})`;
+    pill.className = "pill ok";
+    sleepBadge.textContent = d.camera_sleeping ? "💤 카메라 슬립 (저발열)" : "🔥 카메라 활성";
+  } catch (e) {
+    pill.textContent = "안경 미연결";
+    pill.className = "pill err";
+  }
+}
+
+function togglePreview() {
+  const img = document.getElementById("photoView");
+  const ph = document.getElementById("placeholder");
+  const btn = document.getElementById("previewBtn");
+  const badge = document.getElementById("liveBadge");
+
+  if (!previewOn) {
+    previewOn = true;
+    img.src = apiUrl(`/api/glass/stream?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`);
+    img.style.display = "block";
+    ph.style.display = "none";
+    badge.style.display = "block";
+    btn.textContent = "⏹ 프리뷰 끄기 (슬립)";
+    btn.classList.add("live-on");
+    document.getElementById("sleepBadge").textContent = "🔥 카메라 활성";
+  } else {
+    stopPreview();
+  }
+}
+
+function stopPreview() {
+  if (!previewOn) return;
+  previewOn = false;
+  const img = document.getElementById("photoView");
+  img.src = "";
+  document.getElementById("liveBadge").style.display = "none";
+  const btn = document.getElementById("previewBtn");
+  btn.textContent = "📹 프리뷰 켜기";
+  btn.classList.remove("live-on");
+  setTimeout(checkStatus, 400);
+}
+
+async function captureOnly() {
+  stopPreview();
+  const img = document.getElementById("photoView");
+  const ph = document.getElementById("placeholder");
+  document.getElementById("metaInfo").textContent = "📸 촬영 중...";
+  try {
+    const r = await fetch(apiUrl(`/api/glass/capture?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`));
+    if (!r.ok) throw new Error("촬영 실패");
+    const blob = await r.blob();
+    img.src = URL.createObjectURL(blob);
+    img.style.display = "block";
+    ph.style.display = "none";
+    document.getElementById("metaInfo").textContent = `📸 촬영 완료 (${(blob.size/1024).toFixed(1)} KB) · 카메라 슬립 복귀`;
+    setTimeout(checkStatus, 300);
+  } catch (e) {
+    document.getElementById("metaInfo").textContent = "❌ 촬영 실패: 안경 Wi-Fi/브리지 주소를 확인하세요";
+  }
+}
+
+async function runAnalyze(promptText) {
+  if (!cfg.apiKey) {
+    openSettings();
+    return;
+  }
+  stopPreview();
+  const meta = document.getElementById("metaInfo");
+  const ans = document.getElementById("answerText");
+  meta.textContent = `⏳ 촬영 및 ${cfg.provider.toUpperCase()} 분석 중...`;
+  ans.textContent = "사진을 찍고 분석하는 중입니다...";
+
+  try {
+    const r = await fetch(apiUrl("/api/analyze"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        provider: cfg.provider,
+        model: cfg.model,
+        api_key: cfg.apiKey,
+        prompt: promptText,
+        glass_host: cfg.host
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "요청 실패");
+
+    const img = document.getElementById("photoView");
+    img.src = d.image_data_url;
+    img.style.display = "block";
+    document.getElementById("placeholder").style.display = "none";
+
+    lastAnswer = d.answer;
+    ans.textContent = d.answer;
+    meta.textContent = `✅ ${cfg.model} · ${(d.bytes/1024).toFixed(1)}KB · ${(d.elapsed_ms/1000).toFixed(1)}초`;
+    if (cfg.autoTts) speakAnswer();
+    setTimeout(checkStatus, 300);
+  } catch (e) {
+    meta.textContent = "❌ 오류";
+    ans.textContent = e.message;
+  }
+}
+
+function analyzeMode(mode) {
+  runAnalyze(PROMPTS[mode]);
+}
+
+function askText() {
+  const inp = document.getElementById("textPrompt");
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = "";
+  runAnalyze(q);
+}
+
+function speakAnswer() {
+  if (!lastAnswer || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(lastAnswer);
+  u.lang = "ko-KR";
+  u.rate = 1.05;
+  window.speechSynthesis.speak(u);
+}
+
+function stopSpeak() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function toggleVoiceAsk() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert("이 브라우저에서 음성 인식을 지원하지 않습니다. 아이폰 Safari(HTTPS)에서 접속해 주세요.");
+    return;
+  }
+  const btn = document.getElementById("voiceBtn");
+  if (isListening && recognition) {
+    recognition.stop();
+    return;
+  }
+  stopSpeak();
+  if ("speechSynthesis" in window) {
+    const unlock = new SpeechSynthesisUtterance("");
+    window.speechSynthesis.speak(unlock);
+  }
+
+  recognition = new SR();
+  recognition.lang = "ko-KR";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isListening = true;
+    btn.classList.add("listening");
+    btn.textContent = "🎙️ 듣는 중... 질문해 주세요";
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById("textPrompt").value = transcript;
+    runAnalyze(transcript);
+  };
+  recognition.onerror = (e) => {
+    document.getElementById("metaInfo").textContent = "🎤 음성 인식 오류: " + e.error;
+  };
+  recognition.onend = () => {
+    isListening = false;
+    btn.classList.remove("listening");
+    btn.textContent = "🎤 HeyJune, 말로 질문하기";
+  };
+  recognition.start();
+}
+
+checkStatus();
+setInterval(() => { if (!previewOn) checkStatus(); }, 8000);
+</script>
+</body>
+</html>

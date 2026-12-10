@@ -1,0 +1,9 @@
+{
+  "name": "HeyJune AI Glass",
+  "short_name": "HeyJune",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "description": "XIAO ESP32S3 Sense AI Smart Glasses Companion"
+}
