@@ -621,6 +621,26 @@
     font-size: 14px;
     border-top: 1px solid var(--border);
   }
+  .adv-box {
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .adv-box summary {
+    font-size: 13px;
+    color: var(--gray);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0 8px;
+  }
+  .adv-box summary::-webkit-details-marker { display: none; }
+  .adv-box summary::after { content: "▾"; font-size: 12px; }
+  .adv-box[open] summary::after { content: "▴"; }
+  .key-hint { font-size: 11px; color: var(--green); margin-top: 5px; min-height: 15px; }
+
   .primary-btn {
     width: 100%;
     height: 44px;
@@ -819,53 +839,60 @@
     </div>
   </div>
 
-  <!-- Settings Sheet -->
+  <!-- Settings Sheet (Simplified: 2 core items + collapsible Advanced) -->
   <div id="settingsSheet" class="sheet-bg" onclick="if(event.target===this)closeSettings()">
     <div class="sheet">
       <div class="sheet-head">
-        <h3>HeyJune 설정</h3>
+        <h3>설정</h3>
         <button class="tiny-btn" onclick="closeSettings()">닫기</button>
       </div>
+
       <div class="field">
-        <label>브리지 서버 주소</label>
-        <input id="cfgBridge" placeholder="https://xxxx.trycloudflare.com">
+        <label>AI 키 (Gemini 또는 OpenAI 자동 인식)</label>
+        <input id="cfgApiKey" type="password" placeholder="AIza... 또는 sk-... 붙여넣기" oninput="detectKeyProvider()">
+        <div id="keyHint" class="key-hint"></div>
       </div>
-      <div class="field">
-        <label>XIAO 안경 주소 (IP 또는 myglass.local)</label>
-        <input id="cfgHost" placeholder="myglass.local">
-      </div>
-      <div class="field">
-        <label>AI 제공자</label>
-        <select id="cfgProvider" onchange="onProviderChange()">
-          <option value="gemini">Google Gemini (무료 티어 지원)</option>
-          <option value="openai">OpenAI (GPT-4o-mini / GPT-4o)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>모델</label>
-        <select id="cfgModel"></select>
-      </div>
-      <div class="field">
-        <label>API 키 (이 기기 브라우저에만 저장)</label>
-        <input id="cfgApiKey" type="password" placeholder="AIza... 또는 sk-...">
-      </div>
-      <div class="field">
-        <label>카메라 해상도</label>
-        <select id="cfgRes">
-          <option value="vga">VGA (640 × 480)</option>
-          <option value="svga">SVGA (800 × 600) · 권장</option>
-          <option value="xga">XGA (1024 × 768)</option>
-        </select>
-      </div>
-      <div class="toggle-row">
-        <span>화면 상하 반전</span>
-        <input id="cfgVflip" type="checkbox">
-      </div>
-      <div class="toggle-row">
-        <span>답변 자동 음성 안내 (에어팟/스피커)</span>
+
+      <div class="toggle-row" style="border-top:none;padding-top:4px">
+        <span>음성으로 답변 듣기</span>
         <input id="cfgAutoTts" type="checkbox" checked>
       </div>
-      <button class="primary-btn" onclick="saveSettings()">저장 및 적용</button>
+
+      <details class="adv-box">
+        <summary>고급 설정 (안경 · 서버 · 화질)</summary>
+        <div class="field">
+          <label>브리지 서버 주소</label>
+          <input id="cfgBridge" placeholder="https://xxxx.trycloudflare.com">
+        </div>
+        <div class="field">
+          <label>안경 주소</label>
+          <input id="cfgHost" placeholder="myglass.local">
+        </div>
+        <div class="field">
+          <label>AI 제공자 · 모델</label>
+          <div style="display:flex;gap:8px">
+            <select id="cfgProvider" onchange="onProviderChange()" style="flex:1">
+              <option value="gemini">Gemini</option>
+              <option value="openai">OpenAI</option>
+            </select>
+            <select id="cfgModel" style="flex:1.4"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>카메라 화질</label>
+          <select id="cfgRes">
+            <option value="vga">표준 (640 × 480)</option>
+            <option value="svga">선명 (800 × 600) · 권장</option>
+            <option value="xga">고화질 (1024 × 768)</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <span>화면 상하 반전</span>
+          <input id="cfgVflip" type="checkbox">
+        </div>
+      </details>
+
+      <button class="primary-btn" onclick="saveSettings()">저장</button>
     </div>
   </div>
 </main>
@@ -1152,6 +1179,21 @@ function onProviderChange() {
   const p = document.getElementById("cfgProvider").value;
   populateModels(p, MODELS[p][0].id);
 }
+function detectKeyProvider() {
+  const k = document.getElementById("cfgApiKey").value.trim();
+  const hint = document.getElementById("keyHint");
+  if (k.startsWith("AIza")) {
+    document.getElementById("cfgProvider").value = "gemini";
+    populateModels("gemini", "gemini-2.5-flash");
+    hint.textContent = "Google Gemini (gemini-2.5-flash) 자동 선택됨";
+  } else if (k.startsWith("sk-")) {
+    document.getElementById("cfgProvider").value = "openai";
+    populateModels("openai", "gpt-4o-mini");
+    hint.textContent = "OpenAI (gpt-4o-mini) 자동 선택됨";
+  } else {
+    hint.textContent = k ? "키는 이 기기 브라우저에만 안전하게 저장됩니다" : "";
+  }
+}
 function openSettings() {
   document.getElementById("cfgBridge").value = cfg.bridge;
   document.getElementById("cfgHost").value = cfg.host;
@@ -1161,6 +1203,7 @@ function openSettings() {
   document.getElementById("cfgRes").value = cfg.res;
   document.getElementById("cfgVflip").checked = cfg.vflip;
   document.getElementById("cfgAutoTts").checked = cfg.autoTts;
+  detectKeyProvider();
   document.getElementById("settingsSheet").classList.add("open");
 }
 function closeSettings() { document.getElementById("settingsSheet").classList.remove("open"); }
