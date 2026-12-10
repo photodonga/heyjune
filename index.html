@@ -748,19 +748,21 @@
     </div>
   </section>
 
-  <!-- Preset Modes (Horizontal Scrollable) -->
   <div class="mode-row">
     <button class="mode-pill active" data-mode="scene" onclick="analyzeMode('scene', this)">장면 설명</button>
     <button class="mode-pill" data-mode="object" onclick="analyzeMode('object', this)">사물 인식</button>
     <button class="mode-pill" data-mode="ocr" onclick="analyzeMode('ocr', this)">읽기·번역</button>
+    <button class="mode-pill" data-mode="translate" onclick="analyzeMode('translate', this)">여행 통역</button>
     <button class="mode-pill" data-mode="menu" onclick="analyzeMode('menu', this)">메뉴판</button>
     <button class="mode-pill" data-mode="receipt" onclick="analyzeMode('receipt', this)">명함·영수증</button>
     <button id="docentBtn" class="mode-pill" onclick="toggleDocent()">도슨트</button>
   </div>
 
-  <div id="followupBar" class="followup-chip">
-    <button id="followupToggle" class="on" onclick="toggleFollowup()">같은 사진으로 이어 질문 ON</button>
+  <div id="followupBar" class="followup-chip show">
+    <button id="followupToggle" style="display:none" class="on" onclick="toggleFollowup()">같은 사진 이어 질문 ON</button>
+    <button id="glassMicBtn" onclick="askViaGlassMic()">안경 마이크 (4초)</button>
     <button id="sdSaveBtn" style="display:none" onclick="saveToSD()">SD 저장</button>
+    <button id="sdGalBtn" style="display:none" onclick="openSdGallery()">SD 갤러리</button>
   </div>
 
   <!-- AI Conversation Area: June -->
@@ -864,6 +866,17 @@
     <p class="splash-sub">See more. Feel more.</p>
   </div>
 
+  <!-- SD Gallery Sheet -->
+  <div id="sdSheet" class="sheet-bg" onclick="if(event.target===this)closeSdGallery()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>SD카드 사진 갤러리</h3>
+        <button class="tiny-btn" onclick="closeSdGallery()">닫기</button>
+      </div>
+      <div id="sdGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    </div>
+  </div>
+
   <!-- History Sheet -->
   <div id="historySheet" class="sheet-bg" onclick="if(event.target===this)closeHistory()">
     <div class="sheet">
@@ -957,6 +970,7 @@ const PROMPTS = {
   scene: { label: "장면 설명", text: "지금 내 앞에 보이는 장면을 한국어로 2~3문장으로 자연스럽게 설명해줘." },
   object: { label: "사물 인식", text: "사진 중앙에 있는 주요 사물이나 장소가 무엇인지 핵심만 한국어로 알려줘." },
   ocr: { label: "읽기·번역", text: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘. 글자가 없으면 없다고 말해줘." },
+  translate: { label: "여행 통역", text: "해외여행 중인 한국인에게 이 간판, 안내문, 표지판, 메뉴의 의미를 자연스러운 한국어로 핵심만 바로 통역해서 알려줘." },
   menu: { label: "메뉴판", text: "이 메뉴판의 요리 이름, 가격, 특징이나 매운맛·알레르기 주의점을 한국어로 알기 쉽게 정리해줘." },
   receipt: { label: "명함·영수증", text: "사진 속 명함, 영수증, 포스터에서 날짜, 금액, 이름, 연락처 등 핵심 정보만 깔끔하게 뽑아 정리해줘." }
 };
@@ -1013,7 +1027,7 @@ async function checkStatus() {
     label.textContent = d.battery_connected ? `연결됨 · ${d.battery_pct}%` : "연결됨";
     if (d.sd_ready) {
       document.getElementById("sdSaveBtn").style.display = "inline-block";
-      document.getElementById("followupBar").classList.add("show");
+      document.getElementById("sdGalBtn").style.display = "inline-block";
     }
     if (d.battery_low && !batteryWarned && cfg.autoTts) {
       batteryWarned = true;
@@ -1105,6 +1119,101 @@ function toggleDocent() {
   }
 }
 
+async function askViaGlassMic() {
+  if (!cfg.apiKey) { openSettings(); return; }
+  stopPreview();
+  setAppState("listening", "안경 마이크 녹음 중 (4초)...");
+  document.getElementById("answerText").textContent = "안경 마이크에 대고 4초간 질문해 주세요...";
+  try {
+    const r = await fetch(apiUrl("/api/analyze_audio"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        provider: cfg.provider,
+        model: cfg.model,
+        api_key: cfg.apiKey,
+        glass_host: cfg.host,
+        sec: 4
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "안경 마이크 분석 실패");
+    const img = document.getElementById("photoView");
+    img.src = d.image_data_url;
+    img.style.display = "block";
+    document.getElementById("vfIdle").style.display = "none";
+    hasPhoto = true;
+    reuseLastMode = true;
+    document.getElementById("followupToggle").style.display = "inline-block";
+    lastQuestion = d.transcript || "안경 마이크 질문";
+    lastAnswer = d.answer;
+    document.getElementById("answerText").textContent = (d.transcript ? `"${d.transcript}"\n\n` : "") + d.answer;
+    document.getElementById("audioControls").classList.add("show");
+    historyItems.unshift({ q: lastQuestion, a: d.answer, img: d.image_data_url, time: new Date().toTimeString().slice(0, 5) });
+    if (cfg.autoTts) speakAnswer();
+    else setAppState("idle", "");
+  } catch (e) {
+    setAppState("idle", "");
+    document.getElementById("answerText").textContent = e.message;
+  }
+}
+
+async function openSdGallery() {
+  const grid = document.getElementById("sdGrid");
+  grid.innerHTML = '<p style="grid-column:1/-1;color:var(--gray);font-size:13px;text-align:center;padding:20px 0">불러오는 중...</p>';
+  document.getElementById("sdSheet").classList.add("open");
+  try {
+    const r = await fetch(apiUrl(`/api/glass/sd/list?host=${encodeURIComponent(cfg.host)}`));
+    const d = await r.json();
+    const files = (d.files || []).reverse();
+    if (!files.length) {
+      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--gray);font-size:13px;text-align:center;padding:20px 0">저장된 SD 사진이 없습니다.</p>';
+      return;
+    }
+    grid.innerHTML = files.map(f => {
+      const url = apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(f.name)}`);
+      return `<div style="background:var(--bg-app);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+        <img src="${url}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block">
+        <div style="padding:8px;display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <button class="tiny-btn" onclick="askSdPhoto('${f.name}')">June에게 묻기</button>
+          <button class="tiny-btn" onclick="deleteSdPhoto('${f.name}')">삭제</button>
+        </div>
+      </div>`;
+    }).join("");
+  } catch (e) {
+    grid.innerHTML = `<p style="grid-column:1/-1;color:var(--danger);font-size:13px">${e.message}</p>`;
+  }
+}
+function closeSdGallery() { document.getElementById("sdSheet").classList.remove("open"); }
+async function deleteSdPhoto(name) {
+  await fetch(apiUrl(`/api/glass/sd/delete?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`));
+  openSdGallery();
+}
+async function askSdPhoto(name) {
+  closeSdGallery();
+  if (!cfg.apiKey) { openSettings(); return; }
+  setAppState("analyzing", "SD 사진 분석 중...");
+  try {
+    const imgResp = await fetch(apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`));
+    const blob = await imgResp.blob();
+    const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+    const r = await fetch(apiUrl("/api/analyze"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, prompt: "이 사진에 무엇이 있는지 한국어로 자연스럽게 설명해줘.", glass_host: cfg.host, image_base64: b64 })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "분석 실패");
+    const img = document.getElementById("photoView");
+    img.src = d.image_data_url; img.style.display = "block";
+    document.getElementById("vfIdle").style.display = "none";
+    lastAnswer = d.answer;
+    document.getElementById("answerText").textContent = d.answer;
+    document.getElementById("audioControls").classList.add("show");
+    if (cfg.autoTts) speakAnswer(); else setAppState("idle", "");
+  } catch (e) { setAppState("idle", ""); document.getElementById("answerText").textContent = e.message; }
+}
+
 async function saveToSD() {
   setAppState("analyzing", "SD 저장 중...");
   try {
@@ -1152,9 +1261,9 @@ async function runAnalyze(promptText, labelText, allowReuse = false) {
 
     hasPhoto = true;
     reuseLastMode = true;
-    document.getElementById("followupBar").classList.add("show");
+    document.getElementById("followupToggle").style.display = "inline-block";
     document.getElementById("followupToggle").classList.add("on");
-    document.getElementById("followupToggle").textContent = "같은 사진으로 이어 질문 ON";
+    document.getElementById("followupToggle").textContent = "같은 사진 이어 질문 ON";
 
     lastQuestion = labelText || promptText;
     lastAnswer = d.answer;
