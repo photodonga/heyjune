@@ -941,6 +941,7 @@
         <button class="list-row" onclick="closeAiMoreSheet();openInterpreter()"><span class="row-title">실시간 여행 통역</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button class="list-row" onclick="closeAiMoreSheet();openLiveMode()"><span class="row-title">Live 연속 대화</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button class="list-row" onclick="closeAiMoreSheet();askViaGlassMic()"><span class="row-title">안경 내장 마이크 질문</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button class="list-row" onclick="closeAiMoreSheet();toggleDocent(!docentTimer)"><span class="row-title">도슨트 모드 (25초 자동 해설)</span><span id="sheetDocentVal" style="font-size:13px;color:var(--gray)">꺼짐</span></button>
         <button class="list-row" onclick="closeAiMoreSheet();toggleGPS()"><span class="row-title">GPS 위치 인식</span><span id="sheetGpsVal" style="font-size:13px;color:var(--gray)">꺼짐</span></button>
         <button class="list-row" onclick="closeAiMoreSheet();switchTab('photos');switchPhotoSeg('mem')"><span class="row-title">AI 기억 검색 및 하루 요약</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
@@ -1295,21 +1296,36 @@ function renderHomeRecent() {
   }).join("");
 }
 
+function formatFileDate(f) {
+  if (f && typeof f === "object" && f.date) return f.date;
+  const name = typeof f === "string" ? f : (f && f.name ? f.name : "");
+  const m = name.match(/(20\d{2})[-_]?(\d{2})[-_]?(\d{2})/);
+  if (m) return `${m[1]}년 ${parseInt(m[2], 10)}월 ${parseInt(m[3], 10)}일`;
+  return "안경 사진";
+}
+
 function renderSdGrid() {
   const box = document.getElementById("sdContainer");
   if (!sdFiles.length) {
     box.innerHTML = `<div class="empty-state">저장된 사진이 없습니다.</div>`;
     return;
   }
-  const itemsHtml = sdFiles.map(f => {
-    const name = typeof f === "string" ? f : (f.name || "");
-    const url = apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`);
-    return `<button class="photo-cell" onclick="openPhotoViewer('${escHtml(name)}')"><img src="${url}" loading="lazy" alt=""></button>`;
-  }).join("");
-  box.innerHTML = `
-    <div class="date-header"><strong>안경 사진</strong><span>${sdFiles.length}장</span></div>
-    <div class="photo-grid">${itemsHtml}</div>
-  `;
+  const groups = new Map();
+  sdFiles.forEach(f => {
+    const label = formatFileDate(f);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(f);
+  });
+  let html = "";
+  groups.forEach((files, label) => {
+    const cells = files.map(f => {
+      const name = typeof f === "string" ? f : (f.name || "");
+      const url = apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`);
+      return `<button class="photo-cell" onclick="openPhotoViewer('${escHtml(name)}')"><img src="${url}" loading="lazy" decoding="async" alt=""></button>`;
+    }).join("");
+    html += `<div class="date-header"><strong>${escHtml(label)}</strong><span>${files.length}장</span></div><div class="photo-grid">${cells}</div>`;
+  });
+  box.innerHTML = html;
 }
 
 function openPhotoViewer(fname) {
@@ -1435,6 +1451,7 @@ function resetChat() {
 
 function openAiMoreSheet() {
   document.getElementById("sheetGpsVal").textContent = currentLoc ? (currentLoc.label || "켜짐") : "꺼짐";
+  document.getElementById("sheetDocentVal").textContent = docentTimer ? "켜짐" : "꺼짐";
   document.getElementById("aiMoreSheet").classList.add("open");
 }
 function closeAiMoreSheet() { document.getElementById("aiMoreSheet").classList.remove("open"); }
