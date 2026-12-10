@@ -265,16 +265,23 @@
   .vf-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
   .vf-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
 
-  .vf-badge {
+  .vf-hud-bottom {
     position: absolute;
+    left: 12px;
+    right: 12px;
     bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 4px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .vf-badge {
+    padding: 4px 10px;
     border-radius: var(--radius-pill);
-    background: rgba(17, 28, 22, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(16, 19, 18, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(247, 245, 236, 0.1);
     font-size: 11px;
     font-weight: 500;
     color: var(--ivory);
@@ -290,31 +297,64 @@
     border-radius: 50%;
     background: var(--yellow);
   }
-
-  /* Horizontal Scrollable Mode Pills */
-  .mode-row {
+  .vf-sd-actions {
     display: flex;
-    gap: 8px;
-    padding: 14px 16px 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    pointer-events: auto;
   }
-  .mode-row::-webkit-scrollbar { display: none; }
+  .vf-glass-btn {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(16, 19, 18, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(247, 245, 236, 0.14);
+    color: var(--ivory);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .vf-glass-btn:hover { background: rgba(26, 30, 28, 0.9); border-color: rgba(245, 215, 110, 0.45); }
+
+  /* Clean 4-pill balanced row (no pill clutter) */
+  .mode-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    padding: 14px 16px 6px;
+  }
   .mode-pill {
-    flex-shrink: 0;
     height: 36px;
-    padding: 0 14px;
+    padding: 0 6px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--ivory);
-    font-size: 13px;
+    color: rgba(247, 245, 236, 0.88);
+    font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
     transition: background .15s, color .15s, border-color .15s, transform .1s;
+    white-space: nowrap;
   }
-  .mode-pill:active { transform: scale(0.97); }
+  .more-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .more-card {
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-app);
+    color: var(--ivory);
+    text-align: left;
+    cursor: pointer;
+  }
+  .more-card strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .more-card span { font-size: 12px; color: var(--gray); }
+  .more-card.on { border-color: var(--yellow); }
+  .mode-pill:active { transform: scale(0.96); }
   .mode-pill.active {
     background: var(--ivory);
     color: #121514;
@@ -327,43 +367,38 @@
     border-color: var(--yellow);
     font-weight: 600;
   }
-  .followup-chip {
+  .ctx-pill {
     display: none;
-    align-items: center;
-    gap: 6px;
-    margin: 0 18px 4px;
-    font-size: 12px;
-    color: var(--gray);
-  }
-  .followup-chip.show { display: flex; }
-  .followup-chip button {
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ivory);
+    background: transparent;
+    color: var(--gray);
     border-radius: var(--radius-pill);
-    padding: 3px 10px;
+    padding: 3px 9px;
     font-size: 11px;
     cursor: pointer;
+    transition: border-color .15s, color .15s;
   }
-  .followup-chip button.on {
-    border-color: var(--green);
-    color: var(--green);
-  }
+  .ctx-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+  .ctx-pill.on { border-color: rgba(168, 200, 120, 0.5); color: var(--green); }
 
   /* =========================================================================
      AI Conversation Area (June)
      ========================================================================= */
   .june-area {
     flex: 1;
-    padding: 16px 18px 12px;
+    padding: 14px 18px 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-height: 112px;
+    max-height: 220px;
+    overflow-y: auto;
   }
   .june-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
   }
   .june-identity {
     display: flex;
@@ -381,10 +416,12 @@
     color: var(--gray);
   }
   .audio-controls {
-    display: none;
+    display: flex;
+    align-items: center;
     gap: 6px;
   }
-  .audio-controls.show { display: flex; }
+  .tts-group { display: none; gap: 6px; }
+  .tts-group.show { display: flex; }
   .tiny-btn {
     border: 1px solid var(--border);
     background: var(--surface);
@@ -397,7 +434,7 @@
   .june-message {
     padding-left: 28px;
     font-size: 15px;
-    line-height: 1.65;
+    line-height: 1.68;
     color: rgba(247, 245, 236, 0.92);
     white-space: pre-wrap;
     word-break: keep-all;
@@ -407,7 +444,8 @@
      Input Bar + Bottom 3-Button Controls
      ========================================================================= */
   .bottom-zone {
-    padding: 6px 16px calc(env(safe-area-inset-bottom) + 18px);
+    padding: 8px 16px calc(env(safe-area-inset-bottom) + 16px);
+    background: linear-gradient(to top, var(--bg-app) 80%, transparent);
   }
   .ask-pill {
     display: flex;
@@ -417,7 +455,9 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-pill);
     padding: 4px 6px 4px 16px;
+    transition: border-color .15s;
   }
+  .ask-pill:focus-within { border-color: rgba(245, 215, 110, 0.38); }
   .ask-pill input {
     flex: 1;
     height: 36px;
@@ -447,27 +487,38 @@
     display: flex;
     align-items: center;
     justify-content: space-around;
-    padding-top: 16px;
+    padding-top: 14px;
+  }
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .dock-label {
+    font-size: 10.5px;
+    color: var(--gray);
+    font-weight: 500;
   }
   .dock-side {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    border: none;
-    background: transparent;
+    border: 1px solid var(--border);
+    background: var(--surface);
     color: var(--ivory);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background .15s, transform .1s;
+    transition: background .15s, transform .1s, border-color .15s;
   }
-  .dock-side:active { background: var(--surface); transform: scale(0.94); }
-  .dock-side svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .dock-side:active { background: var(--surface-elev); transform: scale(0.94); }
+  .dock-side svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
   .dock-mic {
-    width: 58px;
-    height: 58px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     border: none;
     background: var(--yellow);
@@ -476,11 +527,11 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 6px 22px rgba(245, 215, 110, 0.25);
+    box-shadow: 0 6px 22px rgba(245, 215, 110, 0.24);
     transition: transform .12s ease, box-shadow .15s ease;
   }
   .dock-mic:active { transform: scale(0.94); }
-  .dock-mic svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dock-mic svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* =========================================================================
      Voice Listening Full-Screen Overlay (Poster 3rd Phone Screen)
@@ -744,7 +795,13 @@
       <div class="vf-corner vf-tr"></div>
       <div class="vf-corner vf-bl"></div>
       <div class="vf-corner vf-br"></div>
-      <div id="vfBadge" class="vf-badge">대기 중</div>
+      <div class="vf-hud-bottom">
+        <div id="vfBadge" class="vf-badge">대기 중</div>
+        <div class="vf-sd-actions" onclick="event.stopPropagation()">
+          <button id="sdSaveBtn" class="vf-glass-btn" style="display:none" onclick="saveToSD()">SD 저장</button>
+          <button id="sdGalBtn" class="vf-glass-btn" style="display:none" onclick="openSdGallery()">갤러리</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -752,17 +809,7 @@
     <button class="mode-pill active" data-mode="scene" onclick="analyzeMode('scene', this)">장면 설명</button>
     <button class="mode-pill" data-mode="object" onclick="analyzeMode('object', this)">사물 인식</button>
     <button class="mode-pill" data-mode="ocr" onclick="analyzeMode('ocr', this)">읽기·번역</button>
-    <button class="mode-pill" data-mode="translate" onclick="analyzeMode('translate', this)">여행 통역</button>
-    <button class="mode-pill" data-mode="menu" onclick="analyzeMode('menu', this)">메뉴판</button>
-    <button class="mode-pill" data-mode="receipt" onclick="analyzeMode('receipt', this)">명함·영수증</button>
-    <button id="docentBtn" class="mode-pill" onclick="toggleDocent()">도슨트</button>
-  </div>
-
-  <div id="followupBar" class="followup-chip show">
-    <button id="followupToggle" style="display:none" class="on" onclick="toggleFollowup()">같은 사진 이어 질문 ON</button>
-    <button id="glassMicBtn" onclick="askViaGlassMic()">안경 마이크 (4초)</button>
-    <button id="sdSaveBtn" style="display:none" onclick="saveToSD()">SD 저장</button>
-    <button id="sdGalBtn" style="display:none" onclick="openSdGallery()">SD 갤러리</button>
+    <button id="moreModeBtn" class="mode-pill" onclick="openMoreModes()">더보기 ▾</button>
   </div>
 
   <!-- AI Conversation Area: June -->
@@ -780,9 +827,12 @@
         <span class="june-name">June</span>
         <span id="juneStateText" class="june-state-text"></span>
       </div>
-      <div id="audioControls" class="audio-controls">
-        <button class="tiny-btn" onclick="speakAnswer()">다시 듣기</button>
-        <button class="tiny-btn" onclick="stopSpeak()">중지</button>
+      <div class="audio-controls">
+        <button id="followupToggle" class="ctx-pill on" onclick="toggleFollowup()">이어 묻기 ON</button>
+        <div id="audioControls" class="tts-group">
+          <button class="tiny-btn" onclick="speakAnswer()">듣기</button>
+          <button class="tiny-btn" onclick="stopSpeak()">중지</button>
+        </div>
       </div>
     </div>
     <div id="answerText" class="june-message">지금 보이는 장면을 설명해드릴까요?</div>
@@ -792,23 +842,35 @@
   <footer class="bottom-zone">
     <div class="ask-pill">
       <input id="textPrompt" type="text" placeholder="June에게 물어보기..." onkeydown="if(event.key==='Enter')askText()">
+      <button class="ask-send" onclick="askViaGlassMic()" aria-label="안경 마이크 (4초)" title="안경 내장 마이크 (4초 녹음)">
+        <svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>
+      </button>
       <button class="ask-send" onclick="askText()" aria-label="질문 전송">
         <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </button>
     </div>
 
     <div class="dock-3">
-      <button class="dock-side" onclick="captureOnly()" aria-label="촬영" title="1장 촬영">
-        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      </button>
+      <div class="dock-item">
+        <button class="dock-side" onclick="captureOnly()" aria-label="촬영" title="1장 촬영">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <span class="dock-label">촬영</span>
+      </div>
 
-      <button id="voiceBtn" class="dock-mic" onclick="startVoiceAsk()" aria-label="음성 입력" title="June에게 말하기">
-        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-      </button>
+      <div class="dock-item">
+        <button id="voiceBtn" class="dock-mic" onclick="startVoiceAsk()" aria-label="음성 입력" title="June에게 말하기">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <span class="dock-label" style="color:var(--yellow)">말하기</span>
+      </div>
 
-      <button class="dock-side" onclick="openHistory()" aria-label="대화 기록" title="대화 기록">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </button>
+      <div class="dock-item">
+        <button class="dock-side" onclick="openHistory()" aria-label="기억 · 기록" title="기억 · 대화 기록">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <span class="dock-label">기억</span>
+      </div>
     </div>
   </footer>
 
@@ -864,6 +926,22 @@
     </svg>
     <h1 class="splash-title">HeyJune</h1>
     <p class="splash-sub">See more. Feel more.</p>
+  </div>
+
+  <!-- More Modes Sheet -->
+  <div id="moreSheet" class="sheet-bg" onclick="if(event.target===this)closeMoreModes()">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>특화 모드</h3>
+        <button class="tiny-btn" onclick="closeMoreModes()">닫기</button>
+      </div>
+      <div class="more-grid">
+        <button class="more-card" onclick="closeMoreModes();analyzeMode('translate')"><strong>여행 통역</strong><span>해외 간판·안내문 즉시 통역</span></button>
+        <button class="more-card" onclick="closeMoreModes();analyzeMode('menu')"><strong>메뉴판 해설</strong><span>요리 설명·가격·알레르기</span></button>
+        <button class="more-card" onclick="closeMoreModes();analyzeMode('receipt')"><strong>명함 · 영수증</strong><span>날짜·금액·연락처 추출</span></button>
+        <button id="docentBtn" class="more-card" onclick="toggleDocent();closeMoreModes()"><strong>도슨트 모드</strong><span>25초마다 조용히 자동 해설</span></button>
+      </div>
+    </div>
   </div>
 
   <!-- SD Gallery Sheet -->
@@ -1126,21 +1204,27 @@ function toggleFollowup() {
   reuseLastMode = !reuseLastMode;
   const b = document.getElementById("followupToggle");
   b.classList.toggle("on", reuseLastMode);
-  b.textContent = reuseLastMode ? "같은 사진으로 이어 질문 ON" : "질문 시 새로 촬영";
+  b.textContent = reuseLastMode ? "이어 묻기 ON" : "새로 촬영";
 }
+
+function openMoreModes() { document.getElementById("moreSheet").classList.add("open"); }
+function closeMoreModes() { document.getElementById("moreSheet").classList.remove("open"); }
 
 function toggleDocent() {
   const btn = document.getElementById("docentBtn");
+  const moreBtn = document.getElementById("moreModeBtn");
   if (docentTimer) {
     clearInterval(docentTimer);
     docentTimer = null;
-    btn.classList.remove("docent-on");
-    btn.textContent = "도슨트";
+    btn.classList.remove("on");
+    moreBtn.classList.remove("docent-on");
+    moreBtn.textContent = "더보기 ▾";
     setAppState("idle", "");
   } else {
     if (!cfg.apiKey) { openSettings(); return; }
-    btn.classList.add("docent-on");
-    btn.textContent = "도슨트 ON";
+    btn.classList.add("on");
+    moreBtn.classList.add("docent-on");
+    moreBtn.textContent = "도슨트 ON";
     runAnalyze("전시회나 산책 중인 사용자에게 눈앞의 풍경이나 대상을 1~2문장으로 부드럽게 해설해줘.", "도슨트", false);
     docentTimer = setInterval(() => {
       if (!isListening) {
@@ -1175,7 +1259,8 @@ async function askViaGlassMic() {
     document.getElementById("vfIdle").style.display = "none";
     hasPhoto = true;
     reuseLastMode = true;
-    document.getElementById("followupToggle").style.display = "inline-block";
+    document.getElementById("followupToggle").classList.add("show", "on");
+    document.getElementById("followupToggle").textContent = "이어 묻기 ON";
     lastQuestion = d.transcript || "안경 마이크 질문";
     lastAnswer = d.answer;
     document.getElementById("answerText").textContent = (d.transcript ? `"${d.transcript}"\n\n` : "") + d.answer;
@@ -1292,9 +1377,8 @@ async function runAnalyze(promptText, labelText, allowReuse = false) {
 
     hasPhoto = true;
     reuseLastMode = true;
-    document.getElementById("followupToggle").style.display = "inline-block";
-    document.getElementById("followupToggle").classList.add("on");
-    document.getElementById("followupToggle").textContent = "같은 사진 이어 질문 ON";
+    document.getElementById("followupToggle").classList.add("show", "on");
+    document.getElementById("followupToggle").textContent = "이어 묻기 ON";
 
     lastQuestion = labelText || promptText;
     lastAnswer = d.answer;
