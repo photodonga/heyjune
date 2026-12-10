@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HeyJune">
-<meta name="theme-color" content="#18271F">
+<meta name="theme-color" content="#101312">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
@@ -14,45 +14,36 @@
 <title>HeyJune</title>
 <style>
   /* =========================================================================
-     June Sun 2.0 Design System
-     Forest Green: #18271F | June Yellow: #F5D76E | Warm Ivory: #F7F5EC
-     Secondary Green: #A8C878 | Neutral Gray: #8E938E
+     HeyJune — June Sun 2.0 Native Companion App (Meta View / HeyCyan Inspired)
      ========================================================================= */
   :root {
-    --forest: #18271F;          /* Brand accent: app icon & splash only */
-    --bg-outer: #090B0A;        /* Neutral deep dark outer canvas */
-    --bg-app: #101312;          /* Neutral charcoal main canvas (not overly green) */
-    --surface: #1A1E1C;         /* Neutral dark surface for pills & inputs */
-    --surface-elev: #242926;    /* Subtle hover / active surface */
+    --forest: #18271F;
+    --bg-outer: #080A09;
+    --bg-app: #101312;
+    --surface: #181C1A;
+    --surface-2: #212624;
     --border: rgba(247, 245, 236, 0.08);
-
     --yellow: #F5D76E;
-    --yellow-soft: rgba(245, 215, 110, 0.14);
     --ivory: #F7F5EC;
-    --green: #A8C878;           /* Strictly for connection dot & subtle hints */
+    --green: #A8C878;
     --gray: #8E938E;
     --danger: #E26D5C;
-
-    --radius-lg: 20px;
-    --radius-md: 14px;
-    --radius-pill: 999px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0;
-    min-height: 100%;
+    height: 100%;
     background: var(--bg-outer);
     color: var(--ivory);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Inter", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Main App Container */
   .app-shell {
     max-width: 440px;
     margin: 0 auto;
-    min-height: 100dvh;
+    height: 100dvh;
     background: var(--bg-app);
     display: flex;
     flex-direction: column;
@@ -60,174 +51,219 @@
     overflow: hidden;
   }
   @media (min-width: 520px) {
-    body { padding-bottom: 36px; }
+    body { padding: 18px 0; }
     .app-shell {
-      margin-top: 20px;
-      min-height: 780px;
-      border-radius: 32px;
+      height: min(840px, calc(100dvh - 36px));
+      border-radius: 34px;
       border: 1px solid var(--border);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
     }
   }
 
-  /* =========================================================================
-     June Sun Symbol & State Animations
-     ========================================================================= */
-  .june-sun {
-    display: inline-block;
-    flex-shrink: 0;
-    transform-origin: center center;
-  }
-  .june-sun .ray {
-    fill: var(--yellow);
-    transition: opacity 0.25s ease;
-  }
-
-  /* 1. Idle: calm subtle breathing */
-  .june-sun.state-idle {
-    animation: sun-breathe 4.2s ease-in-out infinite;
-  }
-  @keyframes sun-breathe {
-    0%, 100% { transform: scale(1); opacity: 0.94; }
-    50% { transform: scale(1.04); opacity: 1; }
-  }
-
-  /* 2. Connecting: rays light up sequentially */
-  .june-sun.state-connecting .ray {
-    animation: ray-seq 1.2s ease-in-out infinite;
-  }
-  .june-sun.state-connecting .ray-1 { animation-delay: 0s; }
-  .june-sun.state-connecting .ray-2 { animation-delay: 0.2s; }
-  .june-sun.state-connecting .ray-3 { animation-delay: 0.4s; }
-  .june-sun.state-connecting .ray-4 { animation-delay: 0.6s; }
-  .june-sun.state-connecting .ray-5 { animation-delay: 0.8s; }
+  /* June Sun Symbol & State Animations */
+  .june-sun { display: inline-block; flex-shrink: 0; transform-origin: center center; }
+  .june-sun .ray { fill: var(--yellow); transition: opacity 0.25s ease; }
+  .june-sun.state-idle { animation: sun-breathe 4.2s ease-in-out infinite; }
+  @keyframes sun-breathe { 0%,100%{transform:scale(1);opacity:.94} 50%{transform:scale(1.04);opacity:1} }
+  .june-sun.state-connecting .ray { animation: ray-seq 1.2s ease-in-out infinite; }
+  .june-sun.state-connecting .ray-2 { animation-delay: .2s; }
+  .june-sun.state-connecting .ray-3 { animation-delay: .4s; }
+  .june-sun.state-connecting .ray-4 { animation-delay: .6s; }
+  .june-sun.state-connecting .ray-5 { animation-delay: .8s; }
   .june-sun.state-connecting .ray-6 { animation-delay: 1.0s; }
-  @keyframes ray-seq {
-    0%, 100% { opacity: 0.28; }
-    35% { opacity: 1; }
-  }
+  @keyframes ray-seq { 0%,100%{opacity:.28} 35%{opacity:1} }
+  .june-sun.state-listening { animation: sun-listen 1.1s ease-in-out infinite; }
+  @keyframes sun-listen { 0%,100%{transform:scale(.92);opacity:.9} 50%{transform:scale(1.06);opacity:1} }
+  .june-sun.state-analyzing { animation: sun-spin 5s linear infinite; }
+  .june-sun.state-analyzing .ray { animation: ray-seq 1.1s ease-in-out infinite; }
+  @keyframes sun-spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  .june-sun.state-speaking { animation: sun-speak 1.4s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(245,215,110,.45)); }
+  @keyframes sun-speak { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
 
-  /* 3. Listening: gentle inward contraction / voice responsiveness */
-  .june-sun.state-listening {
-    animation: sun-listen 1.1s ease-in-out infinite;
-  }
-  @keyframes sun-listen {
-    0%, 100% { transform: scale(0.92); opacity: 0.9; }
-    50% { transform: scale(1.05); opacity: 1; }
-  }
-
-  /* 4. Analyzing / Thinking: smooth gentle rotation + ray shimmer */
-  .june-sun.state-analyzing {
-    animation: sun-spin 5.5s linear infinite;
-  }
-  .june-sun.state-analyzing .ray {
-    animation: ray-seq 1.1s ease-in-out infinite;
-  }
-  .june-sun.state-analyzing .ray-1 { animation-delay: 0s; }
-  .june-sun.state-analyzing .ray-2 { animation-delay: 0.18s; }
-  .june-sun.state-analyzing .ray-3 { animation-delay: 0.36s; }
-  .june-sun.state-analyzing .ray-4 { animation-delay: 0.54s; }
-  .june-sun.state-analyzing .ray-5 { animation-delay: 0.72s; }
-  .june-sun.state-analyzing .ray-6 { animation-delay: 0.90s; }
-  @keyframes sun-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
-  /* 5. Speaking: soft outward bloom */
-  .june-sun.state-speaking {
-    animation: sun-speak 1.5s ease-in-out infinite;
-    filter: drop-shadow(0 0 10px rgba(245, 215, 110, 0.45));
-  }
-  @keyframes sun-speak {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-  }
-
-  /* =========================================================================
-     Header
-     ========================================================================= */
+  /* Top App Bar */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 18px 12px;
+    padding: calc(env(safe-area-inset-top) + 12px) 18px 10px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
-  .brand-lockup {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-  .brand-wordmark {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.45px;
-    color: var(--ivory);
-  }
-  .topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .brand-lockup { display: flex; align-items: center; gap: 9px; }
+  .brand-title { font-size: 19px; font-weight: 650; letter-spacing: -0.4px; }
   .conn-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 5px 11px;
-    border-radius: var(--radius-pill);
+    border-radius: 999px;
     background: var(--surface);
     border: 1px solid var(--border);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
     color: var(--ivory);
+    cursor: pointer;
   }
-  .conn-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--gray);
-  }
+  .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gray); }
   .conn-dot.ok { background: var(--green); }
-  .conn-dot.busy { background: var(--yellow); }
   .conn-dot.err { background: var(--danger); }
 
-  .gear-btn {
+  /* Tab Pages */
+  .tab-page {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .tab-page.active { display: flex; }
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* =========================================================================
+     TAB 1: June AI (Meta AI Style Conversational Home)
+     ========================================================================= */
+  .ai-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 8px 12px;
+  }
+  .ai-empty h2 { font-size: 21px; font-weight: 600; letter-spacing: -0.4px; margin: 14px 0 6px; }
+  .ai-empty p { font-size: 13.5px; color: var(--gray); margin: 0 0 22px; line-height: 1.5; }
+
+  .quick-cards {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: left;
+    color: var(--ivory);
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .q-card:active { transform: scale(0.98); background: var(--surface-2); }
+  .q-card strong { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .q-card span { font-size: 12px; color: var(--gray); line-height: 1.4; display: block; }
+
+  .chat-feed { display: flex; flex-direction: column; gap: 14px; }
+  .chat-msg {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+  }
+  .chat-msg img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: block;
+    background: #080A09;
+  }
+  .chat-q { font-size: 12px; color: var(--gray); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .chat-a { font-size: 15px; line-height: 1.65; color: var(--ivory); white-space: pre-wrap; word-break: keep-all; }
+  .chat-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .pill-sm {
+    border: 1px solid var(--border);
+    background: var(--bg-app);
+    color: var(--ivory);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .pill-sm.on { border-color: rgba(168,200,120,.5); color: var(--green); }
+
+  /* Floating AI Composer */
+  .composer-wrap {
+    padding: 8px 14px 10px;
+    background: var(--bg-app);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .composer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 6px 4px 14px;
+  }
+  .composer:focus-within { border-color: rgba(245, 215, 110, 0.4); }
+  .composer input {
+    flex: 1;
+    height: 38px;
+    border: none;
+    background: transparent;
+    color: var(--ivory);
+    font-size: 14.5px;
+    outline: none;
+  }
+  .composer input::placeholder { color: var(--gray); }
+  .c-icon {
     width: 34px;
     height: 34px;
     border-radius: 50%;
     border: none;
     background: transparent;
-    color: var(--gray);
+    color: var(--ivory);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: color .15s, background .15s;
   }
-  .gear-btn:hover, .gear-btn:active { color: var(--ivory); background: var(--surface); }
-  .gear-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .c-icon:active { background: var(--surface-2); }
+  .c-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .c-mic {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--yellow);
+    color: var(--forest);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .c-mic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* =========================================================================
-     Camera Preview (Primary Stage)
+     TAB 2: Camera (Clean Full Viewfinder)
      ========================================================================= */
-  .camera-section {
-    padding: 2px 16px 0;
-  }
-  .viewfinder {
+  .vf-box {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radius-lg);
+    aspect-ratio: 4/3;
+    border-radius: 20px;
     overflow: hidden;
     background: #080A09;
+    border: 1px solid var(--border);
     cursor: pointer;
   }
-  .viewfinder img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: none;
-  }
+  .vf-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
   .vf-idle {
     position: absolute;
     inset: 0;
@@ -236,458 +272,155 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 24px;
-    text-align: center;
-    background: radial-gradient(circle at 50% 42%, rgba(245, 215, 110, 0.06), transparent 60%);
-  }
-  .vf-idle p {
-    margin: 0;
+    color: var(--gray);
     font-size: 13px;
-    line-height: 1.5;
-    color: var(--gray);
   }
-  .vf-idle span {
-    font-size: 11px;
-    color: rgba(247, 245, 236, 0.55);
-  }
-
-  /* 4 Minimal Corner Brackets (exact poster language) */
-  .vf-corner {
+  .vf-c { position: absolute; width: 22px; height: 22px; border-color: rgba(247,245,236,.8); border-style: solid; pointer-events: none; }
+  .c-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+  .c-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+  .c-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+  .c-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+  .vf-tag {
     position: absolute;
-    width: 22px;
-    height: 22px;
-    border-color: rgba(247, 245, 236, 0.82);
-    border-style: solid;
-    pointer-events: none;
-  }
-  .vf-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
-  .vf-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
-  .vf-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
-  .vf-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
-
-  .vf-hud-bottom {
-    position: absolute;
-    left: 12px;
-    right: 12px;
     bottom: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    pointer-events: none;
-  }
-  .vf-badge {
+    left: 12px;
     padding: 4px 10px;
-    border-radius: var(--radius-pill);
-    background: rgba(16, 19, 18, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(247, 245, 236, 0.1);
+    border-radius: 999px;
+    background: rgba(16,19,18,.75);
+    backdrop-filter: blur(8px);
     font-size: 11px;
-    font-weight: 500;
     color: var(--ivory);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    pointer-events: none;
   }
-  .vf-badge.live::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--yellow);
-  }
-  .vf-sd-actions {
-    display: flex;
-    gap: 6px;
-    pointer-events: auto;
-  }
-  .vf-glass-btn {
-    padding: 4px 10px;
-    border-radius: var(--radius-pill);
-    background: rgba(16, 19, 18, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(247, 245, 236, 0.14);
-    color: var(--ivory);
-    font-size: 11px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background .15s, border-color .15s;
-  }
-  .vf-glass-btn:hover { background: rgba(26, 30, 28, 0.9); border-color: rgba(245, 215, 110, 0.45); }
-
-  /* Clean 4-pill balanced row (no pill clutter) */
-  .mode-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
-    padding: 14px 16px 6px;
-  }
-  .mode-pill {
-    height: 36px;
-    padding: 0 6px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: rgba(247, 245, 236, 0.88);
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background .15s, color .15s, border-color .15s, transform .1s;
-    white-space: nowrap;
-  }
-  .more-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .more-card {
-    padding: 14px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: var(--bg-app);
-    color: var(--ivory);
-    text-align: left;
-    cursor: pointer;
-  }
-  .more-card strong { display: block; font-size: 14px; margin-bottom: 4px; }
-  .more-card span { font-size: 12px; color: var(--gray); }
-  .more-card.on { border-color: var(--yellow); }
-  .mode-pill:active { transform: scale(0.96); }
-  .mode-pill.active {
-    background: var(--ivory);
-    color: #121514;
-    border-color: var(--ivory);
-    font-weight: 600;
-  }
-  .mode-pill.docent-on {
-    background: var(--yellow);
-    color: var(--forest);
-    border-color: var(--yellow);
-    font-weight: 600;
-  }
-  .ctx-pill {
-    display: none;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--gray);
-    border-radius: var(--radius-pill);
-    padding: 3px 9px;
-    font-size: 11px;
-    cursor: pointer;
-    transition: border-color .15s, color .15s;
-  }
-  .ctx-pill.show { display: inline-flex; align-items: center; gap: 4px; }
-  .ctx-pill.on { border-color: rgba(168, 200, 120, 0.5); color: var(--green); }
-
-  /* =========================================================================
-     AI Conversation Area (June)
-     ========================================================================= */
-  .june-area {
-    flex: 1;
-    padding: 14px 18px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 112px;
-    max-height: 220px;
-    overflow-y: auto;
-  }
-  .june-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .june-identity {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .june-name {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ivory);
-    letter-spacing: -0.2px;
-  }
-  .june-state-text {
-    font-size: 12px;
-    color: var(--gray);
-  }
-  .audio-controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .tts-group { display: none; gap: 6px; }
-  .tts-group.show { display: flex; }
-  .tiny-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ivory);
-    border-radius: var(--radius-pill);
-    padding: 4px 10px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  .june-message {
-    padding-left: 28px;
-    font-size: 15px;
-    line-height: 1.68;
-    color: rgba(247, 245, 236, 0.92);
-    white-space: pre-wrap;
-    word-break: keep-all;
-  }
-
-  /* =========================================================================
-     Input Bar + Bottom 3-Button Controls
-     ========================================================================= */
-  .bottom-zone {
-    padding: 8px 16px calc(env(safe-area-inset-bottom) + 16px);
-    background: linear-gradient(to top, var(--bg-app) 80%, transparent);
-  }
-  .ask-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-    padding: 4px 6px 4px 16px;
-    transition: border-color .15s;
-  }
-  .ask-pill:focus-within { border-color: rgba(245, 215, 110, 0.38); }
-  .ask-pill input {
-    flex: 1;
-    height: 36px;
-    border: none;
-    background: transparent;
-    color: var(--ivory);
-    font-size: 14px;
-    outline: none;
-  }
-  .ask-pill input::placeholder { color: var(--gray); }
-  .ask-send {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
-    color: var(--ivory);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .ask-send:hover { background: var(--surface-elev); }
-  .ask-send svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-  .dock-3 {
+  .cam-actions {
     display: flex;
     align-items: center;
     justify-content: space-around;
-    padding-top: 14px;
+    padding: 26px 10px 10px;
   }
-  .dock-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  .dock-label {
-    font-size: 10.5px;
-    color: var(--gray);
-    font-weight: 500;
-  }
-  .dock-side {
-    width: 44px;
-    height: 44px;
+  .shutter-btn {
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ivory);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    border: 3px solid var(--ivory);
+    background: transparent;
+    padding: 5px;
     cursor: pointer;
-    transition: background .15s, transform .1s, border-color .15s;
   }
-  .dock-side:active { background: var(--surface-elev); transform: scale(0.94); }
-  .dock-side svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-
-  .dock-mic {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    border: none;
-    background: var(--yellow);
-    color: var(--forest);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 6px 22px rgba(245, 215, 110, 0.24);
-    transition: transform .12s ease, box-shadow .15s ease;
-  }
-  .dock-mic:active { transform: scale(0.94); }
-  .dock-mic svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* =========================================================================
-     Voice Listening Full-Screen Overlay (Poster 3rd Phone Screen)
-     ========================================================================= */
-  .voice-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 40;
-    background: radial-gradient(circle at 50% 45%, rgba(24, 39, 31, 0.85), var(--bg-app) 70%);
-    display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 34px);
-  }
-  .voice-overlay.open { display: flex; }
-
-  .voice-center {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 28px;
-  }
-  .halo-stage {
-    position: relative;
-    width: 190px;
-    height: 190px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .halo-ring {
-    position: absolute;
-    border-radius: 50%;
-    border: 1px solid rgba(168, 200, 120, 0.25);
-    background: radial-gradient(circle, rgba(245, 215, 110, 0.08), transparent 70%);
-    animation: halo-pulse 2.2s ease-out infinite;
-  }
-  .halo-ring.r1 { width: 120px; height: 120px; }
-  .halo-ring.r2 { width: 176px; height: 176px; animation-delay: 0.7s; }
-  @keyframes halo-pulse {
-    0% { transform: scale(0.86); opacity: 0.75; }
-    100% { transform: scale(1.18); opacity: 0; }
-  }
-
-  .voice-status {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--ivory);
-    letter-spacing: -0.2px;
-  }
-  .waveform {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    height: 36px;
-  }
-  .waveform i {
+  .shutter-btn span {
     display: block;
-    width: 3px;
-    height: 10px;
-    border-radius: 3px;
-    background: var(--yellow);
-    opacity: 0.85;
-    animation: wave-bar 0.9s ease-in-out infinite;
-  }
-  .waveform i:nth-child(odd) { background: var(--green); }
-  .waveform i:nth-child(2n) { animation-delay: 0.15s; }
-  .waveform i:nth-child(3n) { animation-delay: 0.3s; }
-  .waveform i:nth-child(4n) { animation-delay: 0.45s; }
-  .waveform i:nth-child(5n) { animation-delay: 0.6s; }
-  @keyframes wave-bar {
-    0%, 100% { height: 7px; opacity: 0.45; }
-    50% { height: 30px; opacity: 1; }
-  }
-
-  .voice-stop-wrap { display: flex; justify-content: center; }
-  .voice-stop {
-    width: 56px;
-    height: 56px;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--surface-elev);
-    color: var(--ivory);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .voice-stop::after {
-    content: "";
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
     background: var(--ivory);
+    transition: transform .1s;
   }
-
-  /* =========================================================================
-     Splash / Loading Overlay (Poster 1st Phone Screen)
-     ========================================================================= */
-  .splash-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 50;
-    background:
-      radial-gradient(circle at 22% 88%, rgba(168, 200, 120, 0.22), transparent 40%),
-      radial-gradient(circle at 75% 84%, rgba(245, 215, 110, 0.12), transparent 36%),
-      var(--forest);
-    display: none;
+  .shutter-btn:active span { transform: scale(0.88); }
+  .cam-sub {
+    display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--ivory);
+    font-size: 11.5px;
     cursor: pointer;
   }
-  .splash-overlay.open { display: flex; }
-  .splash-title { font-size: 32px; font-weight: 600; letter-spacing: -0.8px; color: var(--ivory); margin: 4px 0 0; }
-  .splash-sub { font-size: 14px; color: rgba(247, 245, 236, 0.72); letter-spacing: 0.04em; margin: 0; }
-
-  /* =========================================================================
-     Sheets (History & Settings & Brand Kit)
-     ========================================================================= */
-  .sheet-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 45;
-    background: rgba(8, 14, 10, 0.65);
-    display: none;
-    align-items: flex-end;
-  }
-  .sheet-bg.open { display: flex; }
-  .sheet {
-    width: 100%;
-    max-height: 82%;
+  .cam-sub-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
     background: var(--surface);
-    border-top-left-radius: 22px;
-    border-top-right-radius: 22px;
-    border-top: 1px solid var(--border);
-    padding: 18px 18px calc(env(safe-area-inset-bottom) + 20px);
-    overflow-y: auto;
-  }
-  .sheet-head {
+    border: 1px solid var(--border);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+  }
+  .cam-sub-circle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+  /* =========================================================================
+     TAB 3: Gallery & Memory (HeyCyan / Meta View Album Style)
+     ========================================================================= */
+  .seg-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
     margin-bottom: 14px;
   }
-  .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  .seg-btn {
+    height: 34px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--gray);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--surface-2); color: var(--ivory); }
 
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 12px; color: var(--gray); margin-bottom: 5px; }
-  .field input, .field select {
+  .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .media-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .media-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #080A09; }
+  .media-bar { display: flex; justify-content: space-between; padding: 8px; gap: 4px; }
+
+  /* =========================================================================
+     TAB 4: Device Dashboard (Meta View / HeyCyan Glasses Hero + Settings)
+     ========================================================================= */
+  .device-hero {
+    background: linear-gradient(160deg, #18271F 0%, #141917 65%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px 18px 16px;
+    margin-bottom: 16px;
+  }
+  .device-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .device-name { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+  .device-sub { font-size: 12px; color: rgba(247,245,236,.65); margin-top: 3px; }
+  .glasses-art { display: flex; justify-content: center; padding: 14px 0 10px; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .stat-tile {
+    background: rgba(16, 19, 18, 0.52);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-tile small { display: block; font-size: 10.5px; color: var(--gray); margin-bottom: 3px; }
+  .stat-tile strong { font-size: 12.5px; font-weight: 600; color: var(--ivory); }
+
+  .grp-title { font-size: 12px; font-weight: 600; color: var(--gray); margin: 14px 4px 8px; }
+  .list-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+  }
+  .list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .list-row:last-child { border-bottom: none; }
+  .list-col { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .list-col:last-child { border-bottom: none; }
+  .list-col label { display: block; font-size: 12px; color: var(--gray); margin-bottom: 6px; }
+  .list-col input, .list-col select {
     width: 100%;
-    height: 40px;
+    height: 38px;
     padding: 0 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
@@ -695,66 +428,79 @@
     color: var(--ivory);
     font-size: 14px;
   }
-  .toggle-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    font-size: 14px;
-    border-top: 1px solid var(--border);
-  }
-  .adv-box {
-    margin-top: 12px;
-    border-top: 1px solid var(--border);
-    padding-top: 10px;
-  }
-  .adv-box summary {
-    font-size: 13px;
-    color: var(--gray);
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px 0 8px;
-  }
-  .adv-box summary::-webkit-details-marker { display: none; }
-  .adv-box summary::after { content: "▾"; font-size: 12px; }
-  .adv-box[open] summary::after { content: "▴"; }
-  .key-hint { font-size: 11px; color: var(--green); margin-top: 5px; min-height: 15px; }
-
-  .primary-btn {
+  .save-btn {
     width: 100%;
     height: 44px;
-    margin-top: 12px;
-    border-radius: var(--radius-pill);
+    border-radius: 999px;
     border: none;
     background: var(--yellow);
     color: var(--forest);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
+    margin-top: 6px;
   }
 
-  .hist-card {
-    background: var(--bg-app);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 12px;
-    margin-bottom: 10px;
+  /* =========================================================================
+     Native 4-Tab Bottom Navigation Bar (Meta View / HeyCyan Style)
+     ========================================================================= */
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(16, 19, 18, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 8px 6px calc(env(safe-area-inset-bottom) + 8px);
+    flex-shrink: 0;
   }
-  .hist-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray); margin-bottom: 6px; }
-  .hist-text { font-size: 14px; line-height: 1.55; color: var(--ivory); }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--gray);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .tab-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .tab-btn.active { color: var(--yellow); font-weight: 600; }
 
-  </style>
+  /* Full-Screen Voice Overlay */
+  .voice-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    background: radial-gradient(circle at 50% 45%, rgba(24, 39, 31, 0.9), var(--bg-app) 72%);
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 20px calc(env(safe-area-inset-bottom) + 36px);
+  }
+  .voice-overlay.open { display: flex; }
+  .voice-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+  .halo-stage { position: relative; width: 180px; height: 180px; display: flex; align-items: center; justify-content: center; }
+  .halo-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(168,200,120,.25); animation: halo 2.2s ease-out infinite; }
+  .halo-ring.r1 { width: 116px; height: 116px; }
+  .halo-ring.r2 { width: 170px; height: 170px; animation-delay: .7s; }
+  @keyframes halo { 0%{transform:scale(.85);opacity:.7} 100%{transform:scale(1.18);opacity:0} }
+  .voice-stop {
+    width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface-2); margin: 0 auto; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .voice-stop::after { content: ""; width: 14px; height: 14px; border-radius: 3px; background: var(--ivory); }
+</style>
 </head>
 <body>
-
 <main class="app-shell">
-  <!-- Top Header -->
+  <!-- Persistent Minimal Top Bar -->
   <header class="topbar">
     <div class="brand-lockup">
-      <svg id="headerSun" class="june-sun state-idle" width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
+      <svg id="headerSun" class="june-sun state-idle" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
         <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
         <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
         <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
@@ -762,25 +508,21 @@
         <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
         <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
       </svg>
-      <span class="brand-wordmark">HeyJune</span>
+      <span id="pageTitle" class="brand-title">HeyJune</span>
     </div>
-    <div class="topbar-right">
-      <div class="conn-pill">
-        <span id="connDot" class="conn-dot"></span>
-        <span id="connLabel">연결 확인</span>
-      </div>
-      <button class="gear-btn" onclick="openSettings()" aria-label="설정">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
-    </div>
+    <button class="conn-pill" onclick="switchTab('device')">
+      <span id="connDot" class="conn-dot"></span>
+      <span id="connLabel">연결 확인</span>
+    </button>
   </header>
 
-  <!-- Camera Preview -->
-  <section class="camera-section">
-    <div class="viewfinder" onclick="togglePreview()" title="탭하여 실시간 프리뷰 켜기/끄기">
-      <img id="photoView" alt="">
-      <div id="vfIdle" class="vf-idle">
-        <svg class="june-sun state-idle" width="38" height="38" viewBox="0 0 100 100" aria-hidden="true">
+  <!-- =====================================================================
+       TAB 1: June AI (Meta AI Style Conversational Home)
+       ===================================================================== -->
+  <section id="tab-ai" class="tab-page active">
+    <div id="aiScroll" class="scroll-body">
+      <div id="aiEmpty" class="ai-empty">
+        <svg class="june-sun state-idle" width="46" height="46" viewBox="0 0 100 100" aria-hidden="true">
           <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
           <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
           <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
@@ -788,295 +530,262 @@
           <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
           <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
         </svg>
-        <p>카메라 대기 중</p>
-        <span>화면을 탭하면 프리뷰를 켭니다</span>
-      </div>
-      <div class="vf-corner vf-tl"></div>
-      <div class="vf-corner vf-tr"></div>
-      <div class="vf-corner vf-bl"></div>
-      <div class="vf-corner vf-br"></div>
-      <div class="vf-hud-bottom">
-        <div id="vfBadge" class="vf-badge">대기 중</div>
-        <div class="vf-sd-actions" onclick="event.stopPropagation()">
-          <button id="sdSaveBtn" class="vf-glass-btn" style="display:none" onclick="saveToSD()">SD 저장</button>
-          <button id="sdGalBtn" class="vf-glass-btn" style="display:none" onclick="openSdGallery()">갤러리</button>
+        <h2>무엇을 함께 볼까요?</h2>
+        <p>안경이 보고 있는 장면을 June에게 물어보세요.<br>See more. Feel more.</p>
+        <div class="quick-cards">
+          <button class="q-card" onclick="analyzeMode('scene')"><strong>장면 설명</strong><span>지금 눈앞의 풍경과 상황</span></button>
+          <button class="q-card" onclick="analyzeMode('ocr')"><strong>읽기 · 번역</strong><span>글자 인식과 한국어 번역</span></button>
+          <button class="q-card" onclick="analyzeMode('object')"><strong>사물 · 장소</strong><span>앞에 있는 물건과 위치</span></button>
+          <button class="q-card" onclick="analyzeMode('menu')"><strong>메뉴 · 영수증</strong><span>해외 메뉴판과 금액 정리</span></button>
         </div>
+      </div>
+
+      <div id="chatFeed" class="chat-feed"></div>
+    </div>
+
+    <!-- Bottom AI Composer -->
+    <div class="composer-wrap">
+      <div class="composer">
+        <input id="textPrompt" type="text" placeholder="June에게 물어보기..." onkeydown="if(event.key==='Enter')askText()">
+        <button class="c-icon" onclick="askViaGlassMic()" title="안경 내장 마이크 (4초)">
+          <svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>
+        </button>
+        <button class="c-icon" onclick="askText()" title="전송">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+        <button class="c-mic" onclick="startVoiceAsk()" title="음성으로 질문">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        </button>
       </div>
     </div>
   </section>
 
-  <div class="mode-row">
-    <button class="mode-pill active" data-mode="scene" onclick="analyzeMode('scene', this)">장면 설명</button>
-    <button class="mode-pill" data-mode="object" onclick="analyzeMode('object', this)">사물 인식</button>
-    <button class="mode-pill" data-mode="ocr" onclick="analyzeMode('ocr', this)">읽기·번역</button>
-    <button id="moreModeBtn" class="mode-pill" onclick="openMoreModes()">더보기 ▾</button>
-  </div>
-
-  <!-- AI Conversation Area: June -->
-  <section class="june-area">
-    <div class="june-header">
-      <div class="june-identity">
-        <svg id="juneSun" class="june-sun state-idle" width="20" height="20" viewBox="0 0 100 100" aria-hidden="true">
-          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
-          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
-          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
-          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
-          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
-          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
-        </svg>
-        <span class="june-name">June</span>
-        <span id="juneStateText" class="june-state-text"></span>
-      </div>
-      <div class="audio-controls">
-        <button id="followupToggle" class="ctx-pill on" onclick="toggleFollowup()">이어 묻기 ON</button>
-        <div id="audioControls" class="tts-group">
-          <button class="tiny-btn" onclick="speakAnswer()">듣기</button>
-          <button class="tiny-btn" onclick="stopSpeak()">중지</button>
+  <!-- =====================================================================
+       TAB 2: Camera Viewfinder (Distraction-Free POV Camera)
+       ===================================================================== -->
+  <section id="tab-camera" class="tab-page">
+    <div class="scroll-body">
+      <div class="vf-box" onclick="togglePreview()">
+        <img id="photoView" alt="">
+        <div id="vfIdle" class="vf-idle">
+          <svg class="june-sun state-idle" width="36" height="36" viewBox="0 0 100 100" aria-hidden="true">
+            <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+            <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+            <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+            <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+            <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+            <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+          </svg>
+          <span>탭하여 실시간 프리뷰 켜기</span>
         </div>
+        <div class="vf-c c-tl"></div><div class="vf-c c-tr"></div><div class="vf-c c-bl"></div><div class="vf-c c-br"></div>
+        <div id="vfBadge" class="vf-tag">대기 중 · AF</div>
+      </div>
+
+      <div class="cam-actions">
+        <button class="cam-sub" onclick="saveToSD()">
+          <span class="cam-sub-circle"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg></span>
+          <span id="sdStatusLbl">SD 저장</span>
+        </button>
+
+        <button class="shutter-btn" onclick="captureOnly()" aria-label="촬영"><span></span></button>
+
+        <button class="cam-sub" onclick="switchTab('ai');analyzeMode('scene')">
+          <span class="cam-sub-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <span>June 분석</span>
+        </button>
       </div>
     </div>
-    <div id="answerText" class="june-message">지금 보이는 장면을 설명해드릴까요?</div>
   </section>
 
-  <!-- Fixed Bottom Input & 3 Core Controls -->
-  <footer class="bottom-zone">
-    <div class="ask-pill">
-      <input id="textPrompt" type="text" placeholder="June에게 물어보기..." onkeydown="if(event.key==='Enter')askText()">
-      <button class="ask-send" onclick="askViaGlassMic()" aria-label="안경 마이크 (4초)" title="안경 내장 마이크 (4초 녹음)">
-        <svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>
-      </button>
-      <button class="ask-send" onclick="askText()" aria-label="질문 전송">
-        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-    </div>
-
-    <div class="dock-3">
-      <div class="dock-item">
-        <button class="dock-side" onclick="captureOnly()" aria-label="촬영" title="1장 촬영">
-          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </button>
-        <span class="dock-label">촬영</span>
+  <!-- =====================================================================
+       TAB 3: Gallery & Long-Term Memory (HeyCyan Album + Memory)
+       ===================================================================== -->
+  <section id="tab-gallery" class="tab-page">
+    <div class="scroll-body">
+      <div class="seg-bar">
+        <button id="segSd" class="seg-btn active" onclick="switchGallerySeg('sd')">SD카드 앨범</button>
+        <button id="segMem" class="seg-btn" onclick="switchGallerySeg('mem')">AI 기억</button>
       </div>
 
-      <div class="dock-item">
-        <button id="voiceBtn" class="dock-mic" onclick="startVoiceAsk()" aria-label="음성 입력" title="June에게 말하기">
-          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        </button>
-        <span class="dock-label" style="color:var(--yellow)">말하기</span>
-      </div>
-
-      <div class="dock-item">
-        <button class="dock-side" onclick="openHistory()" aria-label="기억 · 기록" title="기억 · 대화 기록">
-          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        </button>
-        <span class="dock-label">기억</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Full-Screen Voice Listening Overlay -->
-  <div id="voiceOverlay" class="voice-overlay">
-    <div class="topbar">
-      <div class="brand-lockup">
-        <svg class="june-sun state-listening" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
-          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
-          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
-          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
-          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
-          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
-          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
-        </svg>
-        <span class="brand-wordmark">HeyJune</span>
-      </div>
-    </div>
-
-    <div class="voice-center">
-      <div class="halo-stage">
-        <div class="halo-ring r1"></div>
-        <div class="halo-ring r2"></div>
-        <svg class="june-sun state-listening" width="76" height="76" viewBox="0 0 100 100" aria-hidden="true">
-          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
-          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
-          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
-          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
-          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
-          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
-        </svg>
-      </div>
-      <div id="voiceStatus" class="voice-status">듣고 있어요...</div>
-      <div class="waveform" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-      </div>
-    </div>
-
-    <div class="voice-stop-wrap">
-      <button class="voice-stop" onclick="stopVoiceAsk()" aria-label="음성 입력 중지"></button>
-    </div>
-  </div>
-
-  <!-- Splash / Loading Overlay -->
-  <div id="splashOverlay" class="splash-overlay" onclick="toggleSplash()">
-    <svg class="june-sun state-idle" width="68" height="68" viewBox="0 0 100 100" aria-hidden="true">
-      <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
-      <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
-      <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
-      <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
-      <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
-      <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
-    </svg>
-    <h1 class="splash-title">HeyJune</h1>
-    <p class="splash-sub">See more. Feel more.</p>
-  </div>
-
-  <!-- More Modes Sheet -->
-  <div id="moreSheet" class="sheet-bg" onclick="if(event.target===this)closeMoreModes()">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>특화 모드</h3>
-        <button class="tiny-btn" onclick="closeMoreModes()">닫기</button>
-      </div>
-      <div class="more-grid">
-        <button class="more-card" onclick="closeMoreModes();analyzeMode('translate')"><strong>여행 통역</strong><span>해외 간판·안내문 즉시 통역</span></button>
-        <button class="more-card" onclick="closeMoreModes();analyzeMode('menu')"><strong>메뉴판 해설</strong><span>요리 설명·가격·알레르기</span></button>
-        <button class="more-card" onclick="closeMoreModes();analyzeMode('receipt')"><strong>명함 · 영수증</strong><span>날짜·금액·연락처 추출</span></button>
-        <button id="docentBtn" class="more-card" onclick="toggleDocent();closeMoreModes()"><strong>도슨트 모드</strong><span>25초마다 조용히 자동 해설</span></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SD Gallery Sheet -->
-  <div id="sdSheet" class="sheet-bg" onclick="if(event.target===this)closeSdGallery()">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>SD카드 사진 갤러리</h3>
-        <button class="tiny-btn" onclick="closeSdGallery()">닫기</button>
-      </div>
-      <div id="sdGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
-    </div>
-  </div>
-
-  <!-- History & Long-Term Memory Sheet -->
-  <div id="historySheet" class="sheet-bg" onclick="if(event.target===this)closeHistory()">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>기억 · 대화 기록</h3>
-        <div style="display:flex;gap:6px">
-          <button class="tiny-btn" onclick="summarizeToday()">오늘 요약</button>
-          <button class="tiny-btn" onclick="clearHistory()">비우기</button>
-          <button class="tiny-btn" onclick="closeHistory()">닫기</button>
+      <div id="galSdView">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="font-size:12px;color:var(--gray)">안경 MicroSD에 저장된 사진</span>
+          <button class="pill-sm" onclick="loadSdGallery()">새로고침</button>
         </div>
+        <div id="sdGrid" class="media-grid"></div>
       </div>
-      <div class="ask-pill" style="margin-bottom:12px">
-        <input id="memSearch" type="text" placeholder="기억 검색 또는 질문 (예: 아까 본 카페 이름?)" oninput="renderHistoryList()" onkeydown="if(event.key==='Enter')askMemory()">
-        <button class="tiny-btn" onclick="askMemory()">기억 묻기</button>
+
+      <div id="galMemView" style="display:none">
+        <div class="composer" style="margin-bottom:12px">
+          <input id="memSearch" type="text" placeholder="기억 검색 또는 질문..." oninput="renderMemoryList()" onkeydown="if(event.key==='Enter')askMemory()">
+          <button class="pill-sm" onclick="askMemory()">묻기</button>
+          <button class="pill-sm" onclick="summarizeToday()">오늘 요약</button>
+        </div>
+        <div id="memList" class="chat-feed"></div>
       </div>
-      <div id="historyList"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Settings Sheet (Simplified: 2 core items + collapsible Advanced) -->
-  <div id="settingsSheet" class="sheet-bg" onclick="if(event.target===this)closeSettings()">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>설정</h3>
-        <button class="tiny-btn" onclick="closeSettings()">닫기</button>
-      </div>
-
-      <div class="field">
-        <label>AI 키 (Gemini 또는 OpenAI 자동 인식)</label>
-        <input id="cfgApiKey" type="password" placeholder="AIza... 또는 sk-... 붙여넣기" oninput="detectKeyProvider()">
-        <div id="keyHint" class="key-hint"></div>
-      </div>
-
-      <div class="toggle-row" style="border-top:none;padding-top:4px">
-        <span>음성으로 답변 듣기</span>
-        <input id="cfgAutoTts" type="checkbox" checked>
-      </div>
-
-      <details class="adv-box">
-        <summary>고급 설정 (안경 · 서버 · 화질)</summary>
-        <div class="field">
-          <label>브리지 서버 주소</label>
-          <input id="cfgBridge" placeholder="https://xxxx.trycloudflare.com">
-        </div>
-        <div class="field">
-          <label>안경 주소</label>
-          <input id="cfgHost" placeholder="myglass.local">
-        </div>
-        <div class="field">
-          <label>AI 제공자 · 모델</label>
-          <div style="display:flex;gap:8px">
-            <select id="cfgProvider" onchange="onProviderChange()" style="flex:1">
-              <option value="gemini">Gemini</option>
-              <option value="openai">OpenAI</option>
-            </select>
-            <select id="cfgModel" style="flex:1.4"></select>
+  <!-- =====================================================================
+       TAB 4: Device Dashboard (Meta View / HeyCyan Glasses Tab)
+       ===================================================================== -->
+  <section id="tab-device" class="tab-page">
+    <div class="scroll-body">
+      <div class="device-hero">
+        <div class="device-top">
+          <div>
+            <div class="device-name">HeyJune Glass</div>
+            <div id="devFw" class="device-sub">XIAO ESP32S3 · OV5640 AF · v0.9</div>
           </div>
+          <span id="devBadge" class="pill-sm on">연결 확인</span>
         </div>
-        <div class="field">
-          <label>카메라 화질</label>
+        <!-- Minimalist Smart Glasses Illustration -->
+        <div class="glasses-art">
+          <svg width="176" height="58" viewBox="0 0 180 60" fill="none">
+            <rect x="10" y="14" width="64" height="36" rx="14" stroke="#F7F5EC" stroke-width="2.5" fill="rgba(247,245,236,0.04)"/>
+            <rect x="106" y="14" width="64" height="36" rx="14" stroke="#F7F5EC" stroke-width="2.5" fill="rgba(247,245,236,0.04)"/>
+            <path d="M74 28 C82 22 98 22 106 28" stroke="#F7F5EC" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="22" cy="24" r="3.5" fill="#F5D76E"/>
+          </svg>
+        </div>
+        <div class="stat-row">
+          <div class="stat-tile"><small>연결</small><strong id="stConn">-</strong></div>
+          <div class="stat-tile"><small>카메라</small><strong id="stCam">OV5640</strong></div>
+          <div class="stat-tile"><small>SD / 배터리</small><strong id="stBat">-</strong></div>
+        </div>
+      </div>
+
+      <div class="grp-title">AI 비서</div>
+      <div class="list-card">
+        <div class="list-col">
+          <label>AI 키 (Gemini / OpenAI 자동 인식)</label>
+          <input id="cfgApiKey" type="password" placeholder="AIza... 또는 sk-..." oninput="detectKeyProvider()">
+          <div id="keyHint" style="font-size:11px;color:var(--green);margin-top:5px"></div>
+        </div>
+        <div class="list-row">
+          <span>에어팟 · 스피커 자동 음성 안내</span>
+          <input id="cfgAutoTts" type="checkbox" checked>
+        </div>
+        <div class="list-row">
+          <span>도슨트 모드 (25초 자동 해설)</span>
+          <input id="cfgDocent" type="checkbox" onchange="toggleDocent()">
+        </div>
+      </div>
+
+      <div class="grp-title">카메라 &amp; 기록</div>
+      <div class="list-card">
+        <div class="list-col">
+          <label>화질</label>
           <select id="cfgRes">
             <option value="vga">표준 (640 × 480)</option>
             <option value="svga">선명 (800 × 600) · 권장</option>
             <option value="xga">고화질 (1024 × 768)</option>
           </select>
         </div>
-        <div class="field">
-          <label>저전력 타임랩스 (SD카드 조용한 기록 · 기본 꺼짐)</label>
+        <div class="list-col">
+          <label>저전력 SD 타임랩스 (기본 꺼짐)</label>
           <select id="cfgTimelapse">
-            <option value="0">꺼짐 (기본 · 프라이버시)</option>
+            <option value="0">꺼짐 (프라이버시 기본)</option>
             <option value="60">1분 간격</option>
             <option value="180">3분 간격</option>
             <option value="300">5분 간격</option>
           </select>
         </div>
-        <div class="toggle-row">
+        <div class="list-row">
           <span>화면 상하 반전</span>
           <input id="cfgVflip" type="checkbox">
         </div>
-        <div class="field" style="margin-top:10px">
-          <label>아이폰 단축어 (Siri / 액션 버튼용 URL)</label>
-          <input id="shortcutUrl" readonly onclick="this.select();navigator.clipboard?.writeText(this.value)" value="http://172.20.10.2/api/quick?key=YOUR_KEY&mode=scene">
-          <div style="font-size:11px;color:var(--gray);margin-top:4px">단축어: [URL 콘텐츠 가져오기] → [텍스트 말하기] 2단계면 잠금 화면에서도 에어팟 안내</div>
+      </div>
+
+      <details style="margin-bottom:10px">
+        <summary style="font-size:12px;color:var(--gray);cursor:pointer;padding:6px 4px">고급 연결 설정 (서버 · 안경 주소 · Siri 단축어)</summary>
+        <div class="list-card" style="margin-top:6px">
+          <div class="list-col"><label>브리지 서버 주소</label><input id="cfgBridge" placeholder="로컬 접속 시 비움"></div>
+          <div class="list-col"><label>안경 주소</label><input id="cfgHost" placeholder="myglass.local"></div>
+          <div class="list-col">
+            <label>AI 제공자 · 모델</label>
+            <div style="display:flex;gap:8px">
+              <select id="cfgProvider" onchange="onProviderChange()" style="flex:1"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select>
+              <select id="cfgModel" style="flex:1.5"></select>
+            </div>
+          </div>
+          <div class="list-col">
+            <label>아이폰 Siri 단축어 URL (클릭 복사)</label>
+            <input readonly onclick="this.select();navigator.clipboard?.writeText(this.value)" value="http://172.20.10.2/api/quick?key=YOUR_KEY&mode=scene">
+          </div>
         </div>
       </details>
 
-      <button class="primary-btn" onclick="saveSettings()">저장</button>
+      <button class="save-btn" onclick="saveSettings()">설정 저장</button>
     </div>
+  </section>
+
+  <!-- Native 4-Tab Bottom Navigation Bar -->
+  <nav class="tabbar">
+    <button id="nav-ai" class="tab-btn active" onclick="switchTab('ai')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      <span>June AI</span>
+    </button>
+    <button id="nav-camera" class="tab-btn" onclick="switchTab('camera')">
+      <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>카메라</span>
+    </button>
+    <button id="nav-gallery" class="tab-btn" onclick="switchTab('gallery')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>갤러리</span>
+    </button>
+    <button id="nav-device" class="tab-btn" onclick="switchTab('device')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="8" width="8" height="7" rx="2.5"/><rect x="14" y="8" width="8" height="7" rx="2.5"/><path d="M10 11h4"/></svg>
+      <span>내 안경</span>
+    </button>
+  </nav>
+
+  <!-- Full-Screen Voice Overlay -->
+  <div id="voiceOverlay" class="voice-overlay">
+    <div style="font-size:15px;font-weight:600;color:var(--ivory)">HeyJune</div>
+    <div class="voice-center">
+      <div class="halo-stage">
+        <div class="halo-ring r1"></div><div class="halo-ring r2"></div>
+        <svg class="june-sun state-listening" width="72" height="72" viewBox="0 0 100 100">
+          <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
+          <path class="ray ray-2" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(60 50 50)"/>
+          <path class="ray ray-3" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(120 50 50)"/>
+          <path class="ray ray-4" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(180 50 50)"/>
+          <path class="ray ray-5" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(240 50 50)"/>
+          <path class="ray ray-6" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z" transform="rotate(300 50 50)"/>
+        </svg>
+      </div>
+      <div id="voiceStatus" style="font-size:16px;font-weight:500">듣고 있어요...</div>
+    </div>
+    <button class="voice-stop" onclick="stopVoiceAsk()" aria-label="중지"></button>
   </div>
 </main>
 
 <script>
 const MODELS = {
   gemini: [
-    { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite (빠름 · 무료 추천)" },
+    { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite (추천)" },
     { id: "gemini-3.5-flash", label: "gemini-3.5-flash (고정밀)" }
   ],
   openai: [
-    { id: "gpt-4o-mini", label: "gpt-4o-mini (빠름 · 저비용)" },
+    { id: "gpt-4o-mini", label: "gpt-4o-mini (추천)" },
     { id: "gpt-4o", label: "gpt-4o (고정밀)" }
   ]
 };
 
 const PROMPTS = {
   scene: { label: "장면 설명", text: "지금 내 앞에 보이는 장면을 한국어로 2~3문장으로 자연스럽게 설명해줘." },
-  object: { label: "사물 인식", text: "사진 중앙에 있는 주요 사물이나 장소가 무엇인지 핵심만 한국어로 알려줘." },
-  ocr: { label: "읽기·번역", text: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘. 글자가 없으면 없다고 말해줘." },
-  translate: { label: "여행 통역", text: "해외여행 중인 한국인에게 이 간판, 안내문, 표지판, 메뉴의 의미를 자연스러운 한국어로 핵심만 바로 통역해서 알려줘." },
-  menu: { label: "메뉴판", text: "이 메뉴판의 요리 이름, 가격, 특징이나 매운맛·알레르기 주의점을 한국어로 알기 쉽게 정리해줘." },
-  receipt: { label: "명함·영수증", text: "사진 속 명함, 영수증, 포스터에서 날짜, 금액, 이름, 연락처 등 핵심 정보만 깔끔하게 뽑아 정리해줘." }
+  object: { label: "사물 · 장소", text: "사진 중앙에 있는 주요 사물이나 장소가 무엇인지 핵심만 한국어로 알려줘." },
+  ocr: { label: "읽기 · 번역", text: "사진에 보이는 글자를 정확히 읽고, 외국어라면 자연스러운 한국어로 번역해서 알려줘." },
+  menu: { label: "메뉴 · 영수증", text: "사진 속 메뉴판이나 영수증의 핵심 항목, 가격, 특징을 한국어로 알기 쉽게 정리해줘." }
 };
 
 const urlParams = new URLSearchParams(location.search);
-if (urlParams.get("bridge")) {
-  localStorage.setItem("hj_bridge", urlParams.get("bridge").replace(/\/+$/, ""));
-}
+if (urlParams.get("bridge")) localStorage.setItem("hj_bridge", urlParams.get("bridge").replace(/\/+$/, ""));
 
 let savedModel = localStorage.getItem("hj_model") || "gemini-3.5-flash-lite";
-if (savedModel.startsWith("gemini-2.5")) {
-  savedModel = "gemini-3.5-flash-lite";
-  localStorage.setItem("hj_model", savedModel);
-}
+if (savedModel.startsWith("gemini-2.5")) { savedModel = "gemini-3.5-flash-lite"; localStorage.setItem("hj_model", savedModel); }
 
 let cfg = {
   bridge: localStorage.getItem("hj_bridge") || "",
@@ -1090,504 +799,269 @@ let cfg = {
   timelapse: localStorage.getItem("hj_timelapse") || "0"
 };
 
-let previewOn = false;
-let lastAnswer = "";
-let lastQuestion = "";
-let hasPhoto = false;
-let reuseLastMode = false;
-let docentTimer = null;
-let batteryWarned = false;
-let historyItems = JSON.parse(localStorage.getItem("hj_memory_v1") || "[]");
-let recognition = null;
-let isListening = false;
+let previewOn = false, hasPhoto = false, reuseLastMode = false, docentTimer = null, batteryWarned = false;
+let lastAnswer = "", lastQuestion = "", recognition = null, isListening = false;
+let chatItems = [];
+let memoryItems = JSON.parse(localStorage.getItem("hj_memory_v1") || "[]");
 
+function apiUrl(p) { return (cfg.bridge || "").trim().replace(/\/+$/, "") + p; }
+function setSunState(st) { document.getElementById("headerSun").setAttribute("class", "june-sun state-" + st); }
 function persistMemory() {
-  try {
-    // Store up to 50 text memories persistently (omit heavy base64 images from localStorage quota)
-    const slim = historyItems.slice(0, 50).map(it => ({
-      q: it.q, a: it.a, date: it.date, time: it.time
-    }));
-    localStorage.setItem("hj_memory_v1", JSON.stringify(slim));
-  } catch (e) {}
+  try { localStorage.setItem("hj_memory_v1", JSON.stringify(memoryItems.slice(0, 50))); } catch (e) {}
 }
 
-function apiUrl(path) {
-  return (cfg.bridge || "").trim().replace(/\/+$/, "") + path;
+/* Tab Navigation */
+function switchTab(name) {
+  if (name !== "camera") stopPreview();
+  document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  document.getElementById("nav-" + name).classList.add("active");
+  const titles = { ai: "HeyJune", camera: "카메라", gallery: "갤러리", device: "내 안경" };
+  document.getElementById("pageTitle").textContent = titles[name] || "HeyJune";
+  if (name === "gallery") { loadSdGallery(); renderMemoryList(); }
+  if (name === "device") loadSettingsUI();
 }
 
-/* Unified June Sun state controller */
-function setAppState(state, statusMsg) {
-  const cls = "june-sun state-" + state;
-  document.getElementById("headerSun").setAttribute("class", cls);
-  document.getElementById("juneSun").setAttribute("class", cls);
-  document.getElementById("juneStateText").textContent = statusMsg || "";
+function switchGallerySeg(seg) {
+  document.getElementById("segSd").classList.toggle("active", seg === "sd");
+  document.getElementById("segMem").classList.toggle("active", seg === "mem");
+  document.getElementById("galSdView").style.display = seg === "sd" ? "block" : "none";
+  document.getElementById("galMemView").style.display = seg === "mem" ? "block" : "none";
 }
 
-/* Camera & Connection */
+/* Device Status */
 async function checkStatus() {
   const dot = document.getElementById("connDot");
-  const label = document.getElementById("connLabel");
-  const badge = document.getElementById("vfBadge");
+  const lbl = document.getElementById("connLabel");
   try {
     const r = await fetch(apiUrl(`/api/glass/status?host=${encodeURIComponent(cfg.host)}`));
     if (!r.ok) throw new Error();
     const d = await r.json();
     dot.className = "conn-dot ok";
-    label.textContent = d.battery_connected ? `연결됨 · ${d.battery_pct}%` : "연결됨";
-    if (d.sd_ready) {
-      document.getElementById("sdSaveBtn").style.display = "inline-block";
-      document.getElementById("sdGalBtn").style.display = "inline-block";
-    }
+    lbl.textContent = d.battery_connected ? `연결됨 · ${d.battery_pct}%` : "연결됨";
+    document.getElementById("devBadge").textContent = "연결됨";
+    document.getElementById("devFw").textContent = `XIAO ESP32S3 · OV5640 ${d.af_ready ? "AF" : ""} · v${d.firmware || "0.9"}`;
+    document.getElementById("stConn").textContent = d.transport === "usb" ? "USB 직결" : (d.wifi_ssid || "Wi-Fi");
+    document.getElementById("stCam").textContent = d.camera_sleeping ? "슬립 (저발열)" : "활성";
+    document.getElementById("stBat").textContent = d.battery_connected ? `${d.battery_pct}%` : (d.sd_ready ? "SD 준비됨" : "USB 전원");
+    if (!previewOn) document.getElementById("vfBadge").textContent = d.af_ready ? "대기 중 · AF" : "대기 중";
     if (d.battery_low && !batteryWarned && cfg.autoTts) {
       batteryWarned = true;
-      const u = new SpeechSynthesisUtterance("헤이준 배터리가 부족합니다. 충전해 주세요.");
-      u.lang = "ko-KR";
-      window.speechSynthesis?.speak(u);
-    }
-    if (!previewOn) {
-      badge.className = "vf-badge";
-      badge.textContent = d.af_ready ? "대기 중 · AF" : (d.camera_sleeping ? "대기 중" : "준비됨");
+      speakStr("헤이준 배터리가 부족합니다.");
     }
   } catch (e) {
     dot.className = "conn-dot err";
-    label.textContent = "오프라인";
+    lbl.textContent = "오프라인";
+    document.getElementById("devBadge").textContent = "오프라인";
+    document.getElementById("stConn").textContent = "미연결";
   }
 }
 
+/* Chat Rendering */
+function renderChat() {
+  document.getElementById("aiEmpty").style.display = chatItems.length ? "none" : "flex";
+  const feed = document.getElementById("chatFeed");
+  feed.innerHTML = chatItems.map((it, idx) => `
+    <div class="chat-msg">
+      ${it.img ? `<img src="${it.img}" alt="">` : ""}
+      <div class="chat-q"><span>${it.q}</span><span>${it.time}</span></div>
+      <div class="chat-a">${it.a}</div>
+      <div class="chat-foot">
+        <button class="pill-sm ${reuseLastMode && idx === 0 ? "on" : ""}" onclick="toggleFollowup()">${reuseLastMode ? "이어 묻기 ON" : "새로 촬영"}</button>
+        <div style="display:flex;gap:6px">
+          <button class="pill-sm" onclick="speakStr(chatItems[${idx}].a)">듣기</button>
+          <button class="pill-sm" onclick="stopSpeak()">중지</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+  const sc = document.getElementById("aiScroll");
+  sc.scrollTop = 0;
+}
+
+function toggleFollowup() { reuseLastMode = !reuseLastMode; renderChat(); }
+
+/* AI Analysis */
+async function runAnalyze(promptText, labelText, allowReuse = false, customImgB64 = null) {
+  if (!cfg.apiKey) { switchTab("device"); document.getElementById("cfgApiKey").focus(); return; }
+  switchTab("ai");
+  const useCached = !customImgB64 && allowReuse && reuseLastMode && hasPhoto;
+  setSunState("analyzing");
+  chatItems.unshift({ q: labelText || promptText, a: useCached ? "방금 사진으로 이어서 답하고 있어요..." : "눈앞의 장면을 살펴보고 있어요...", img: null, time: new Date().toTimeString().slice(0,5) });
+  renderChat();
+
+  try {
+    const payload = { provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, prompt: promptText, glass_host: cfg.host, reuse_last: useCached };
+    if (customImgB64) payload.image_base64 = customImgB64;
+    if (useCached && lastAnswer) payload.context = `이전 질문: ${lastQuestion}\n이전 답변: ${lastAnswer}`;
+    const r = await fetch(apiUrl("/api/analyze"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "요청 실패");
+
+    hasPhoto = true; reuseLastMode = true;
+    lastQuestion = labelText || promptText; lastAnswer = d.answer;
+    chatItems[0] = { q: lastQuestion, a: d.answer, img: d.image_data_url, time: new Date().toTimeString().slice(0,5) };
+    renderChat();
+
+    memoryItems.unshift({ q: lastQuestion, a: d.answer, date: new Date().toISOString().slice(0,10), time: chatItems[0].time });
+    persistMemory();
+    if (cfg.autoTts) speakStr(d.answer); else setSunState("idle");
+  } catch (e) {
+    setSunState("idle");
+    chatItems[0].a = e.message;
+    renderChat();
+  }
+}
+
+function analyzeMode(mode) { const m = PROMPTS[mode]; runAnalyze(m.text, m.label, false); }
+function askText() { const i = document.getElementById("textPrompt"), q = i.value.trim(); if (!q) return; i.value = ""; runAnalyze(q, q, true); }
+
+async function askViaGlassMic() {
+  if (!cfg.apiKey) { switchTab("device"); return; }
+  switchTab("ai");
+  setSunState("listening");
+  chatItems.unshift({ q: "안경 마이크 (4초)", a: "안경에 대고 4초간 말씀해 주세요...", img: null, time: new Date().toTimeString().slice(0,5) });
+  renderChat();
+  try {
+    const r = await fetch(apiUrl("/api/analyze_audio"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, glass_host: cfg.host, sec: 4 }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "녹음 실패");
+    hasPhoto = true; reuseLastMode = true;
+    lastQuestion = d.transcript || "안경 마이크 질문"; lastAnswer = d.answer;
+    chatItems[0] = { q: lastQuestion, a: d.answer, img: d.image_data_url, time: new Date().toTimeString().slice(0,5) };
+    renderChat();
+    memoryItems.unshift({ q: lastQuestion, a: d.answer, date: new Date().toISOString().slice(0,10), time: chatItems[0].time });
+    persistMemory();
+    if (cfg.autoTts) speakStr(d.answer); else setSunState("idle");
+  } catch (e) { setSunState("idle"); chatItems[0].a = e.message; renderChat(); }
+}
+
+/* Camera Tab */
 function togglePreview() {
-  const img = document.getElementById("photoView");
-  const idle = document.getElementById("vfIdle");
-  const badge = document.getElementById("vfBadge");
+  const img = document.getElementById("photoView"), idle = document.getElementById("vfIdle"), b = document.getElementById("vfBadge");
   if (!previewOn) {
-    previewOn = true;
-    img.src = apiUrl(`/api/glass/stream?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`);
-    img.style.display = "block";
-    idle.style.display = "none";
-    badge.className = "vf-badge live";
-    badge.textContent = "실시간 프리뷰";
-  } else {
-    stopPreview();
-  }
+    previewOn = true; img.src = apiUrl(`/api/glass/stream?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`);
+    img.style.display = "block"; idle.style.display = "none"; b.textContent = "실시간 프리뷰";
+  } else stopPreview();
 }
-
 function stopPreview() {
   if (!previewOn) return;
   previewOn = false;
   const img = document.getElementById("photoView");
-  img.removeAttribute("src");
-  img.style.display = "none";
+  img.removeAttribute("src"); img.style.display = "none";
   document.getElementById("vfIdle").style.display = "flex";
-  const badge = document.getElementById("vfBadge");
-  badge.className = "vf-badge";
-  badge.textContent = "대기 중";
-  setTimeout(checkStatus, 350);
+  document.getElementById("vfBadge").textContent = "대기 중 · AF";
 }
-
 async function captureOnly() {
-  stopPreview();
-  setAppState("analyzing", "촬영 중...");
+  stopPreview(); setSunState("analyzing");
   try {
     const r = await fetch(apiUrl(`/api/glass/capture?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`));
-    if (!r.ok) throw new Error("촬영 실패");
+    if (!r.ok) throw new Error();
     const blob = await r.blob();
     const img = document.getElementById("photoView");
-    img.src = URL.createObjectURL(blob);
-    img.style.display = "block";
+    img.src = URL.createObjectURL(blob); img.style.display = "block";
     document.getElementById("vfIdle").style.display = "none";
-    setAppState("idle", "촬영 완료");
-  } catch (e) {
-    setAppState("idle", "연결을 확인해주세요");
-  }
+    document.getElementById("vfBadge").textContent = `촬영됨 · ${(blob.size/1024).toFixed(0)}KB`;
+  } finally { setSunState("idle"); }
 }
-
-function toggleFollowup() {
-  reuseLastMode = !reuseLastMode;
-  const b = document.getElementById("followupToggle");
-  b.classList.toggle("on", reuseLastMode);
-  b.textContent = reuseLastMode ? "이어 묻기 ON" : "새로 촬영";
-}
-
-function openMoreModes() { document.getElementById("moreSheet").classList.add("open"); }
-function closeMoreModes() { document.getElementById("moreSheet").classList.remove("open"); }
-
-function toggleDocent() {
-  const btn = document.getElementById("docentBtn");
-  const moreBtn = document.getElementById("moreModeBtn");
-  if (docentTimer) {
-    clearInterval(docentTimer);
-    docentTimer = null;
-    btn.classList.remove("on");
-    moreBtn.classList.remove("docent-on");
-    moreBtn.textContent = "더보기 ▾";
-    setAppState("idle", "");
-  } else {
-    if (!cfg.apiKey) { openSettings(); return; }
-    btn.classList.add("on");
-    moreBtn.classList.add("docent-on");
-    moreBtn.textContent = "도슨트 ON";
-    runAnalyze("전시회나 산책 중인 사용자에게 눈앞의 풍경이나 대상을 1~2문장으로 부드럽게 해설해줘.", "도슨트", false);
-    docentTimer = setInterval(() => {
-      if (!isListening) {
-        runAnalyze("이전과 달라진 부분 위주로 눈앞 장면을 1~2문장으로 짧게 해설해줘.", "도슨트", false);
-      }
-    }, 25000);
-  }
-}
-
-async function askViaGlassMic() {
-  if (!cfg.apiKey) { openSettings(); return; }
-  stopPreview();
-  setAppState("listening", "안경 마이크 녹음 중 (4초)...");
-  document.getElementById("answerText").textContent = "안경 마이크에 대고 4초간 질문해 주세요...";
+async function saveToSD() {
+  document.getElementById("sdStatusLbl").textContent = "저장 중...";
   try {
-    const r = await fetch(apiUrl("/api/analyze_audio"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider: cfg.provider,
-        model: cfg.model,
-        api_key: cfg.apiKey,
-        glass_host: cfg.host,
-        sec: 4
-      })
-    });
+    const r = await fetch(apiUrl(`/api/glass/sd/save?host=${encodeURIComponent(cfg.host)}`));
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "안경 마이크 분석 실패");
-    const img = document.getElementById("photoView");
-    img.src = d.image_data_url;
-    img.style.display = "block";
-    document.getElementById("vfIdle").style.display = "none";
-    hasPhoto = true;
-    reuseLastMode = true;
-    document.getElementById("followupToggle").classList.add("show", "on");
-    document.getElementById("followupToggle").textContent = "이어 묻기 ON";
-    lastQuestion = d.transcript || "안경 마이크 질문";
-    lastAnswer = d.answer;
-    document.getElementById("answerText").textContent = (d.transcript ? `"${d.transcript}"\n\n` : "") + d.answer;
-    document.getElementById("audioControls").classList.add("show");
-    historyItems.unshift({ q: lastQuestion, a: d.answer, img: d.image_data_url, time: new Date().toTimeString().slice(0, 5) });
-    if (cfg.autoTts) speakAnswer();
-    else setAppState("idle", "");
-  } catch (e) {
-    setAppState("idle", "");
-    document.getElementById("answerText").textContent = e.message;
-  }
+    document.getElementById("sdStatusLbl").textContent = d.ok ? "저장됨!" : "SD 없음";
+    setTimeout(() => document.getElementById("sdStatusLbl").textContent = "SD 저장", 1800);
+  } catch (e) { document.getElementById("sdStatusLbl").textContent = "실패"; }
 }
 
-async function openSdGallery() {
-  const grid = document.getElementById("sdGrid");
-  grid.innerHTML = '<p style="grid-column:1/-1;color:var(--gray);font-size:13px;text-align:center;padding:20px 0">불러오는 중...</p>';
-  document.getElementById("sdSheet").classList.add("open");
+/* Gallery & Memory Tab */
+async function loadSdGallery() {
+  const g = document.getElementById("sdGrid");
+  g.innerHTML = '<p style="grid-column:1/-1;color:var(--gray);font-size:13px;text-align:center;padding:24px 0">불러오는 중...</p>';
   try {
     const r = await fetch(apiUrl(`/api/glass/sd/list?host=${encodeURIComponent(cfg.host)}`));
     const d = await r.json();
     const files = (d.files || []).reverse();
-    if (!files.length) {
-      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--gray);font-size:13px;text-align:center;padding:20px 0">저장된 SD 사진이 없습니다.</p>';
-      return;
-    }
-    grid.innerHTML = files.map(f => {
-      const url = apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(f.name)}`);
-      return `<div style="background:var(--bg-app);border:1px solid var(--border);border-radius:12px;overflow:hidden">
-        <img src="${url}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block">
-        <div style="padding:8px;display:flex;justify-content:space-between;align-items:center;gap:4px">
-          <button class="tiny-btn" onclick="askSdPhoto('${f.name}')">June에게 묻기</button>
-          <button class="tiny-btn" onclick="deleteSdPhoto('${f.name}')">삭제</button>
-        </div>
-      </div>`;
+    if (!files.length) { g.innerHTML = '<p style="grid-column:1/-1;color:var(--gray);font-size:13px;text-align:center;padding:24px 0">SD카드에 저장된 사진이 없습니다.</p>'; return; }
+    g.innerHTML = files.map(f => {
+      const u = apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(f.name)}`);
+      return `<div class="media-card"><img src="${u}" alt=""><div class="media-bar"><button class="pill-sm" onclick="askSdPhoto('${f.name}')">June 분석</button><button class="pill-sm" onclick="deleteSdPhoto('${f.name}')">삭제</button></div></div>`;
     }).join("");
-  } catch (e) {
-    grid.innerHTML = `<p style="grid-column:1/-1;color:var(--danger);font-size:13px">${e.message}</p>`;
-  }
+  } catch (e) { g.innerHTML = '<p style="grid-column:1/-1;color:var(--gray);font-size:13px;text-align:center;padding:24px 0">안경 연결 후 확인 가능합니다.</p>'; }
 }
-function closeSdGallery() { document.getElementById("sdSheet").classList.remove("open"); }
-async function deleteSdPhoto(name) {
-  await fetch(apiUrl(`/api/glass/sd/delete?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`));
-  openSdGallery();
+async function deleteSdPhoto(n) { await fetch(apiUrl(`/api/glass/sd/delete?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(n)}`)); loadSdGallery(); }
+async function askSdPhoto(n) {
+  const r = await fetch(apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(n)}`));
+  const blob = await r.blob();
+  const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+  runAnalyze("이 사진에 무엇이 있는지 한국어로 자연스럽게 설명해줘.", `SD 사진 (${n})`, false, b64);
 }
-async function askSdPhoto(name) {
-  closeSdGallery();
-  if (!cfg.apiKey) { openSettings(); return; }
-  setAppState("analyzing", "SD 사진 분석 중...");
+
+function renderMemoryList() {
+  const box = document.getElementById("memList");
+  const kw = (document.getElementById("memSearch")?.value || "").trim().toLowerCase();
+  const list = memoryItems.filter(it => !kw || (it.q||"").toLowerCase().includes(kw) || (it.a||"").toLowerCase().includes(kw));
+  if (!list.length) { box.innerHTML = '<p style="color:var(--gray);font-size:13px;text-align:center;padding:24px 0">저장된 기억이 없습니다.</p>'; return; }
+  box.innerHTML = list.map(it => `<div class="chat-msg"><div class="chat-q"><span>${it.q}</span><span>${it.date||""} ${it.time||""}</span></div><div class="chat-a">${it.a}</div></div>`).join("");
+}
+async function runMemoryQuery(promptText, title) {
+  if (!cfg.apiKey) { switchTab("device"); return; }
+  if (!memoryItems.length) return;
+  switchTab("ai"); setSunState("analyzing");
+  chatItems.unshift({ q: title, a: "기억을 찾아보고 있어요...", img: null, time: new Date().toTimeString().slice(0,5) });
+  renderChat();
+  const log = memoryItems.slice(0, 30).map(it => `[${it.date||""} ${it.time||""}] ${it.q}: ${it.a}`).join("\n");
   try {
-    const imgResp = await fetch(apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`));
-    const blob = await imgResp.blob();
-    const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
-    const r = await fetch(apiUrl("/api/analyze"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, prompt: "이 사진에 무엇이 있는지 한국어로 자연스럽게 설명해줘.", glass_host: cfg.host, image_base64: b64 })
-    });
+    const r = await fetch(apiUrl("/api/memory_ask"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, prompt: `${log}\n\n요청: ${promptText}` }) });
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "분석 실패");
-    const img = document.getElementById("photoView");
-    img.src = d.image_data_url; img.style.display = "block";
-    document.getElementById("vfIdle").style.display = "none";
-    lastAnswer = d.answer;
-    document.getElementById("answerText").textContent = d.answer;
-    document.getElementById("audioControls").classList.add("show");
-    if (cfg.autoTts) speakAnswer(); else setAppState("idle", "");
-  } catch (e) { setAppState("idle", ""); document.getElementById("answerText").textContent = e.message; }
+    if (!r.ok) throw new Error(d.error || "실패");
+    chatItems[0].a = d.answer; renderChat();
+    if (cfg.autoTts) speakStr(d.answer); else setSunState("idle");
+  } catch (e) { setSunState("idle"); chatItems[0].a = e.message; renderChat(); }
 }
+function summarizeToday() { runMemoryQuery("오늘 기록을 따뜻한 하루 일기처럼 3~4문장으로 요약해줘.", "오늘 하루 요약"); }
+function askMemory() { const q = document.getElementById("memSearch").value.trim(); if (q) runMemoryQuery(q, q); else summarizeToday(); }
 
-async function saveToSD() {
-  setAppState("analyzing", "SD 저장 중...");
-  try {
-    const r = await fetch(apiUrl(`/api/glass/sd/save?host=${encodeURIComponent(cfg.host)}`));
-    const d = await r.json();
-    if (!r.ok || !d.ok) throw new Error(d.error || "SD 저장 실패");
-    setAppState("idle", `SD 저장됨 (${d.file})`);
-  } catch (e) {
-    setAppState("idle", e.message);
-  }
-}
-
-/* AI Analysis (supports Multi-Turn reuse_last) */
-async function runAnalyze(promptText, labelText, allowReuse = false) {
-  if (!cfg.apiKey) { openSettings(); return; }
-  stopPreview();
-  const useCached = allowReuse && reuseLastMode && hasPhoto;
-  setAppState("analyzing", useCached ? "이어서 생각 중..." : "살펴보는 중...");
-  document.getElementById("answerText").textContent = useCached ? "방금 사진으로 이어서 답하고 있어요..." : "눈앞의 장면을 살펴보고 있어요...";
-
-  try {
-    const payload = {
-      provider: cfg.provider,
-      model: cfg.model,
-      api_key: cfg.apiKey,
-      prompt: promptText,
-      glass_host: cfg.host,
-      reuse_last: useCached
-    };
-    if (useCached && lastAnswer) {
-      payload.context = `이전 질문: ${lastQuestion}\n이전 답변: ${lastAnswer}`;
-    }
-    const r = await fetch(apiUrl("/api/analyze"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "요청 실패");
-
-    const img = document.getElementById("photoView");
-    img.src = d.image_data_url;
-    img.style.display = "block";
-    document.getElementById("vfIdle").style.display = "none";
-
-    hasPhoto = true;
-    reuseLastMode = true;
-    document.getElementById("followupToggle").classList.add("show", "on");
-    document.getElementById("followupToggle").textContent = "이어 묻기 ON";
-
-    lastQuestion = labelText || promptText;
-    lastAnswer = d.answer;
-    document.getElementById("answerText").textContent = d.answer;
-    document.getElementById("audioControls").classList.add("show");
-    const now = new Date();
-    historyItems.unshift({
-      q: lastQuestion,
-      a: d.answer,
-      img: d.image_data_url,
-      date: now.toISOString().slice(0, 10),
-      time: now.toTimeString().slice(0, 5)
-    });
-    if (historyItems.length > 50) historyItems.pop();
-    persistMemory();
-
-    if (cfg.autoTts) speakAnswer();
-    else setAppState("idle", "");
-  } catch (e) {
-    setAppState("idle", "");
-    document.getElementById("answerText").textContent = e.message;
-  }
-}
-
-function analyzeMode(mode, btn) {
-  document.querySelectorAll(".mode-pill").forEach(p => { if (p.id !== "docentBtn") p.classList.remove("active"); });
-  if (btn) btn.classList.add("active");
-  const m = PROMPTS[mode];
-  runAnalyze(m.text, m.label, false);
-}
-
-function askText() {
-  const inp = document.getElementById("textPrompt");
-  const q = inp.value.trim();
-  if (!q) return;
-  inp.value = "";
-  runAnalyze(q, q, true);
-}
-
-/* Voice Input & TTS Output */
-function speakAnswer() {
-  if (!lastAnswer || !("speechSynthesis" in window)) return;
+/* Voice & TTS */
+function speakStr(t) {
+  if (!t || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(lastAnswer);
-  u.lang = "ko-KR";
-  u.rate = 1.04;
-  u.onstart = () => setAppState("speaking", "답변 중");
-  u.onend = () => setAppState("idle", "");
-  u.onerror = () => setAppState("idle", "");
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = "ko-KR"; u.rate = 1.04;
+  u.onstart = () => setSunState("speaking");
+  u.onend = () => setSunState("idle");
+  u.onerror = () => setSunState("idle");
   window.speechSynthesis.speak(u);
 }
-
-function stopSpeak() {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  setAppState("idle", "");
-}
-
+function stopSpeak() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); setSunState("idle"); }
 function startVoiceAsk() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    document.getElementById("voiceOverlay").classList.add("open");
-    document.getElementById("voiceStatus").textContent = "Safari(HTTPS)에서 음성 인식을 지원합니다";
-    return;
-  }
+  if (!SR) { alert("Safari(HTTPS)에서 음성 인식을 지원합니다."); return; }
   stopSpeak();
   if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
-
-  recognition = new SR();
-  recognition.lang = "ko-KR";
-  recognition.interimResults = false;
-  recognition.onstart = () => {
-    isListening = true;
-    setAppState("listening", "듣고 있어요...");
-    document.getElementById("voiceStatus").textContent = "듣고 있어요...";
-    document.getElementById("voiceOverlay").classList.add("open");
-  };
-  recognition.onresult = (e) => {
-    const text = e.results[0][0].transcript;
-    document.getElementById("voiceOverlay").classList.remove("open");
-    runAnalyze(text, text, true);
-  };
-  recognition.onerror = () => {
-    document.getElementById("voiceOverlay").classList.remove("open");
-    setAppState("idle", "");
-  };
-  recognition.onend = () => {
-    isListening = false;
-    document.getElementById("voiceOverlay").classList.remove("open");
-  };
+  recognition = new SR(); recognition.lang = "ko-KR"; recognition.interimResults = false;
+  recognition.onstart = () => { isListening = true; setSunState("listening"); document.getElementById("voiceOverlay").classList.add("open"); };
+  recognition.onresult = (e) => { document.getElementById("voiceOverlay").classList.remove("open"); runAnalyze(e.results[0][0].transcript, e.results[0][0].transcript, true); };
+  recognition.onerror = () => { document.getElementById("voiceOverlay").classList.remove("open"); setSunState("idle"); };
+  recognition.onend = () => { isListening = false; document.getElementById("voiceOverlay").classList.remove("open"); };
   recognition.start();
 }
+function stopVoiceAsk() { if (recognition && isListening) recognition.stop(); document.getElementById("voiceOverlay").classList.remove("open"); setSunState("idle"); }
 
-function stopVoiceAsk() {
-  if (recognition && isListening) recognition.stop();
-  document.getElementById("voiceOverlay").classList.remove("open");
-  setAppState("idle", "");
-}
-
-/* History & Long-Term Memory Sheet */
-function renderHistoryList() {
-  const box = document.getElementById("historyList");
-  const kw = (document.getElementById("memSearch")?.value || "").trim().toLowerCase();
-  const filtered = historyItems.map((it, idx) => ({ it, idx })).filter(({ it }) =>
-    !kw || (it.q || "").toLowerCase().includes(kw) || (it.a || "").toLowerCase().includes(kw) || (it.date || "").includes(kw)
-  );
-  if (!filtered.length) {
-    box.innerHTML = '<p style="color:var(--gray);font-size:13px;text-align:center;padding:24px 0">일치하는 기억이 없습니다.</p>';
-    return;
-  }
-  box.innerHTML = filtered.map(({ it, idx }) => `
-    <div class="hist-card" onclick="restoreHistory(${idx})">
-      <div class="hist-meta"><span>${it.q}</span><span>${it.date ? it.date + " " : ""}${it.time || ""}</span></div>
-      <div class="hist-text">${it.a}</div>
-    </div>
-  `).join("");
-}
-
-function openHistory() {
-  renderHistoryList();
-  document.getElementById("historySheet").classList.add("open");
-}
-function closeHistory() { document.getElementById("historySheet").classList.remove("open"); }
-function clearHistory() { historyItems = []; persistMemory(); renderHistoryList(); }
-
-async function runMemoryQuery(promptText, titleLabel) {
-  if (!cfg.apiKey) { closeHistory(); openSettings(); return; }
-  if (!historyItems.length) { alert("저장된 기억이 아직 없습니다."); return; }
-  closeHistory();
-  setAppState("analyzing", titleLabel);
-  document.getElementById("answerText").textContent = "오늘의 기억을 살펴보고 있어요...";
-  const logText = historyItems.slice(0, 30).map(it => `[${it.date || ""} ${it.time || ""}] 질문: ${it.q} / 답변: ${it.a}`).join("\n");
-  try {
-    const r = await fetch(apiUrl("/api/memory_ask"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider: cfg.provider,
-        model: cfg.model,
-        api_key: cfg.apiKey,
-        prompt: `다음은 사용자의 과거 기록입니다:\n${logText}\n\n요청: ${promptText}`
-      })
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "기억 분석 실패");
-    lastAnswer = d.answer;
-    document.getElementById("answerText").textContent = d.answer;
-    document.getElementById("audioControls").classList.add("show");
-    if (cfg.autoTts) speakAnswer(); else setAppState("idle", "");
-  } catch (e) {
-    setAppState("idle", "");
-    document.getElementById("answerText").textContent = e.message;
-  }
-}
-
-function summarizeToday() {
-  const today = new Date().toISOString().slice(0, 10);
-  runMemoryQuery(`${today} 오늘 하루의 기록을 바탕으로 따뜻한 일기처럼 3~4문장으로 요약해줘.`, "오늘 요약 중...");
-}
-
-function askMemory() {
-  const q = (document.getElementById("memSearch")?.value || "").trim();
-  if (!q) { summarizeToday(); return; }
-  runMemoryQuery(q, "기억 검색 중...");
-}
-function restoreHistory(i) {
-  const it = historyItems[i];
-  if (!it) return;
-  if (it.img) {
-    const img = document.getElementById("photoView");
-    img.src = it.img;
-    img.style.display = "block";
-    document.getElementById("vfIdle").style.display = "none";
-  }
-  lastAnswer = it.a;
-  document.getElementById("answerText").textContent = it.a;
-  document.getElementById("audioControls").classList.add("show");
-  closeHistory();
-}
-
+/* Device Settings */
 function populateModels(p, sel) {
-  const el = document.getElementById("cfgModel");
-  el.innerHTML = "";
-  (MODELS[p] || MODELS.gemini).forEach(m => {
-    const o = document.createElement("option");
-    o.value = m.id; o.textContent = m.label;
-    if (m.id === sel) o.selected = true;
-    el.appendChild(o);
-  });
+  const el = document.getElementById("cfgModel"); el.innerHTML = "";
+  (MODELS[p] || MODELS.gemini).forEach(m => { const o = document.createElement("option"); o.value = m.id; o.textContent = m.label; if (m.id === sel) o.selected = true; el.appendChild(o); });
 }
-function onProviderChange() {
-  const p = document.getElementById("cfgProvider").value;
-  populateModels(p, MODELS[p][0].id);
-}
+function onProviderChange() { const p = document.getElementById("cfgProvider").value; populateModels(p, MODELS[p][0].id); }
 function detectKeyProvider() {
-  const k = document.getElementById("cfgApiKey").value.trim();
-  const hint = document.getElementById("keyHint");
-  if (k.startsWith("AIza")) {
-    document.getElementById("cfgProvider").value = "gemini";
-    populateModels("gemini", "gemini-3.5-flash-lite");
-    hint.textContent = "Google Gemini (gemini-3.5-flash-lite) 자동 선택됨";
-  } else if (k.startsWith("sk-")) {
-    document.getElementById("cfgProvider").value = "openai";
-    populateModels("openai", "gpt-4o-mini");
-    hint.textContent = "OpenAI (gpt-4o-mini) 자동 선택됨";
-  } else {
-    hint.textContent = k ? "키는 이 기기 브라우저에만 안전하게 저장됩니다" : "";
-  }
+  const k = document.getElementById("cfgApiKey").value.trim(), h = document.getElementById("keyHint");
+  if (k.startsWith("AIza")) { document.getElementById("cfgProvider").value = "gemini"; populateModels("gemini", "gemini-3.5-flash-lite"); h.textContent = "Google Gemini 자동 선택됨"; }
+  else if (k.startsWith("sk-")) { document.getElementById("cfgProvider").value = "openai"; populateModels("openai", "gpt-4o-mini"); h.textContent = "OpenAI 자동 선택됨"; }
+  else h.textContent = "";
 }
-function openSettings() {
+function loadSettingsUI() {
   document.getElementById("cfgBridge").value = cfg.bridge;
   document.getElementById("cfgHost").value = cfg.host;
   document.getElementById("cfgProvider").value = cfg.provider;
@@ -1597,10 +1071,9 @@ function openSettings() {
   document.getElementById("cfgVflip").checked = cfg.vflip;
   document.getElementById("cfgAutoTts").checked = cfg.autoTts;
   document.getElementById("cfgTimelapse").value = cfg.timelapse;
+  document.getElementById("cfgDocent").checked = !!docentTimer;
   detectKeyProvider();
-  document.getElementById("settingsSheet").classList.add("open");
 }
-function closeSettings() { document.getElementById("settingsSheet").classList.remove("open"); }
 async function saveSettings() {
   cfg.bridge = document.getElementById("cfgBridge").value.trim().replace(/\/+$/, "");
   cfg.host = document.getElementById("cfgHost").value.trim() || "myglass.local";
@@ -1611,25 +1084,26 @@ async function saveSettings() {
   cfg.vflip = document.getElementById("cfgVflip").checked;
   cfg.autoTts = document.getElementById("cfgAutoTts").checked;
   cfg.timelapse = document.getElementById("cfgTimelapse").value;
-  localStorage.setItem("hj_bridge", cfg.bridge);
-  localStorage.setItem("hj_host", cfg.host);
-  localStorage.setItem("hj_provider", cfg.provider);
-  localStorage.setItem("hj_model", cfg.model);
-  localStorage.setItem("hj_apikey", cfg.apiKey);
-  localStorage.setItem("hj_res", cfg.res);
-  localStorage.setItem("hj_vflip", cfg.vflip ? "1" : "0");
-  localStorage.setItem("hj_autotts", cfg.autoTts ? "1" : "0");
+  localStorage.setItem("hj_bridge", cfg.bridge); localStorage.setItem("hj_host", cfg.host);
+  localStorage.setItem("hj_provider", cfg.provider); localStorage.setItem("hj_model", cfg.model);
+  localStorage.setItem("hj_apikey", cfg.apiKey); localStorage.setItem("hj_res", cfg.res);
+  localStorage.setItem("hj_vflip", cfg.vflip ? "1" : "0"); localStorage.setItem("hj_autotts", cfg.autoTts ? "1" : "0");
   localStorage.setItem("hj_timelapse", cfg.timelapse);
-  closeSettings();
   try { await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}`)); } catch (e) {}
   try { await fetch(apiUrl(`/api/glass/timelapse?host=${encodeURIComponent(cfg.host)}&sec=${cfg.timelapse}`)); } catch (e) {}
   checkStatus();
+  switchTab("ai");
+}
+function toggleDocent() {
+  if (docentTimer) { clearInterval(docentTimer); docentTimer = null; }
+  else {
+    if (!cfg.apiKey) return;
+    docentTimer = setInterval(() => { if (!isListening) runAnalyze("눈앞의 장면을 1~2문장으로 부드럽게 해설해줘.", "도슨트", false); }, 25000);
+  }
 }
 
-setAppState("connecting", "");
-checkStatus().finally(() => {
-  if (!isListening) setAppState("idle", "");
-});
+setSunState("connecting");
+checkStatus().finally(() => { if (!isListening) setSunState("idle"); });
 setInterval(() => { if (!previewOn) checkStatus(); }, 8000);
 </script>
 </body>
