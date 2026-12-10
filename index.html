@@ -285,6 +285,20 @@
   }
   .offline-notice .pill { background: var(--yellow); border-color: var(--yellow); color: #202124; font-weight: 700; }
 
+  .ctrl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 18px; }
+  .ctrl {
+    position: relative; height: 44px; border-radius: 22px; background: var(--surface); overflow: hidden;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px;
+    font-size: 13px; color: var(--ivory);
+  }
+  .ctrl:focus-within { outline: 2px solid var(--yellow-ink); outline-offset: 1px; }
+  .ctrl-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--yellow); transition: width .12s; }
+  .ctrl > svg, .ctrl > span { position: relative; pointer-events: none; white-space: nowrap; flex-shrink: 0; }
+  .ctrl > .ctrl-fill { position: absolute; flex-shrink: 1; }
+  .ctrl > svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .ctrl-val { margin-left: auto; font-weight: 700; }
+  .ctrl input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+
   .quick-actions {
     display: flex; justify-content: space-between; gap: 2px;
     overflow-x: auto; scrollbar-width: none; margin: 0 0 20px; padding: 0;
@@ -598,6 +612,22 @@
             <span>안경 전원과 연결을 확인해 주세요.</span>
             <button class="pill" onclick="checkStatus(true)">다시 연결</button>
           </div>
+        </div>
+
+        <!-- 음성 볼륨 · 카메라 화질 -->
+        <div class="ctrl-row">
+          <label class="ctrl">
+            <span id="homeVolFill" class="ctrl-fill"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+            <span>음성 볼륨</span><span id="homeVolVal" class="ctrl-val">100%</span>
+            <input id="homeVol" type="range" min="0" max="100" step="5" value="100" aria-label="음성 볼륨" oninput="onHomeVolInput(this)" onchange="onHomeVolChange(this)">
+          </label>
+          <label class="ctrl">
+            <span id="homeResFill" class="ctrl-fill"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10V9h2M16 14v1h-2"/></svg>
+            <span>카메라 화질</span><span id="homeResVal" class="ctrl-val">SVGA</span>
+            <input id="homeRes" type="range" min="0" max="2" step="1" value="1" aria-label="카메라 화질" oninput="onHomeResInput(this)" onchange="onHomeResChange(this)">
+          </label>
         </div>
 
         <!-- 빠른 실행 -->
@@ -1069,6 +1099,7 @@ function loadConfig() {
     res: localStorage.getItem("hj_res") || "svga",
     vflip: localStorage.getItem("hj_vflip") === "1",
     autoTts: localStorage.getItem("hj_autotts") !== "0",
+    volume: Math.min(1, Math.max(0, parseFloat(localStorage.getItem("hj_vol") || "1") || 0)),
     timelapse: localStorage.getItem("hj_timelapse") || "0"
   };
 }
@@ -1131,6 +1162,7 @@ function persistCfg() {
   localStorage.setItem("hj_res", cfg.res);
   localStorage.setItem("hj_vflip", cfg.vflip ? "1" : "0");
   localStorage.setItem("hj_autotts", cfg.autoTts ? "1" : "0");
+  localStorage.setItem("hj_vol", String(cfg.volume));
   localStorage.setItem("hj_timelapse", cfg.timelapse);
 }
 
@@ -1701,6 +1733,7 @@ function speakStr(text) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
   u.rate = 1.03;
+  u.volume = typeof cfg.volume === "number" ? cfg.volume : 1;
   setSunState("speaking");
   u.onend = () => setSunState("idle");
   u.onerror = () => setSunState("idle");
@@ -1764,10 +1797,44 @@ async function summarizeToday() {
 /* ===========================================================================
    Settings Sub-Screens (Apple Settings Pattern — Clean Separation of Advanced)
    =========================================================================== */
+/* Home quick controls: 음성 볼륨 (TTS) · 카메라 화질 (VGA / SVGA / XGA) */
+const RES_STEPS = ["vga", "svga", "xga"];
+function paintHomeVol(pct) {
+  document.getElementById("homeVolFill").style.width = pct + "%";
+  document.getElementById("homeVolVal").textContent = pct + "%";
+}
+function paintHomeRes(i) {
+  document.getElementById("homeResFill").style.width = ((i + 1) / RES_STEPS.length * 100) + "%";
+  document.getElementById("homeResVal").textContent = RES_STEPS[i].toUpperCase();
+}
+function syncHomeControls() {
+  const pct = Math.round((typeof cfg.volume === "number" ? cfg.volume : 1) * 100);
+  const i = Math.max(0, RES_STEPS.indexOf(cfg.res));
+  document.getElementById("homeVol").value = pct;
+  document.getElementById("homeRes").value = i;
+  paintHomeVol(pct);
+  paintHomeRes(i);
+}
+function onHomeVolInput(el) { paintHomeVol(+el.value); }
+function onHomeVolChange(el) {
+  cfg.volume = +el.value / 100;
+  persistCfg();
+  if (cfg.volume > 0) speakStr("헤이준");
+}
+function onHomeResInput(el) { paintHomeRes(+el.value); }
+async function onHomeResChange(el) {
+  cfg.res = RES_STEPS[+el.value] || "svga";
+  persistCfg();
+  refreshSettingsSummary();
+  try { await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}`)); } catch (e) {}
+  showToast("카메라 화질: " + cfg.res.toUpperCase());
+}
+
 function refreshSettingsSummary() {
   const isM02 = (cfg.host || "").toLowerCase().startsWith("m02s");
   document.getElementById("setGlassesVal").textContent = isM02 ? "M02S" : "XIAO";
   document.getElementById("setCamVal").textContent = (cfg.res || "svga").toUpperCase();
+  syncHomeControls();
   document.getElementById("setAiVal").textContent = cfg.apiKey ? (cfg.provider === "openai" ? "OpenAI" : "Gemini") : "키 필요";
 }
 
@@ -2242,6 +2309,7 @@ function speakLang(text, langCode, onDone) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = SPEECH_LOCALE[langCode] || "ko-KR";
   u.rate = 1.03;
+  u.volume = typeof cfg.volume === "number" ? cfg.volume : 1;
   u.onend = () => { if (onDone) onDone(); };
   u.onerror = () => { if (onDone) onDone(); };
   window.speechSynthesis.speak(u);
