@@ -971,8 +971,8 @@
 <script>
 const MODELS = {
   gemini: [
-    { id: "gemini-2.5-flash", label: "gemini-2.5-flash (빠름 · 무료 티어)" },
-    { id: "gemini-2.5-pro", label: "gemini-2.5-pro (고정밀)" }
+    { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite (빠름 · 무료 추천)" },
+    { id: "gemini-3.5-flash", label: "gemini-3.5-flash (고정밀)" }
   ],
   openai: [
     { id: "gpt-4o-mini", label: "gpt-4o-mini (빠름 · 저비용)" },
@@ -994,11 +994,17 @@ if (urlParams.get("bridge")) {
   localStorage.setItem("hj_bridge", urlParams.get("bridge").replace(/\/+$/, ""));
 }
 
+let savedModel = localStorage.getItem("hj_model") || "gemini-3.5-flash-lite";
+if (savedModel.startsWith("gemini-2.5")) {
+  savedModel = "gemini-3.5-flash-lite";
+  localStorage.setItem("hj_model", savedModel);
+}
+
 let cfg = {
   bridge: localStorage.getItem("hj_bridge") || "",
   host: localStorage.getItem("hj_host") || "myglass.local",
   provider: localStorage.getItem("hj_provider") || "gemini",
-  model: localStorage.getItem("hj_model") || "gemini-2.5-flash",
+  model: savedModel,
   apiKey: localStorage.getItem("hj_apikey") || "",
   res: localStorage.getItem("hj_res") || "svga",
   vflip: localStorage.getItem("hj_vflip") === "1",
@@ -1487,8 +1493,8 @@ function detectKeyProvider() {
   const hint = document.getElementById("keyHint");
   if (k.startsWith("AIza")) {
     document.getElementById("cfgProvider").value = "gemini";
-    populateModels("gemini", "gemini-2.5-flash");
-    hint.textContent = "Google Gemini (gemini-2.5-flash) 자동 선택됨";
+    populateModels("gemini", "gemini-3.5-flash-lite");
+    hint.textContent = "Google Gemini (gemini-3.5-flash-lite) 자동 선택됨";
   } else if (k.startsWith("sk-")) {
     document.getElementById("cfgProvider").value = "openai";
     populateModels("openai", "gpt-4o-mini");
