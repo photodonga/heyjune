@@ -696,7 +696,7 @@
   <!-- Camera Preview -->
   <section class="camera-section">
     <div class="viewfinder" onclick="togglePreview()" title="탭하여 실시간 프리뷰 켜기/끄기">
-      <img id="photoView" alt="HeyJune Camera">
+      <img id="photoView" alt="">
       <div id="vfIdle" class="vf-idle">
         <svg class="june-sun state-idle" width="38" height="38" viewBox="0 0 100 100" aria-hidden="true">
           <path class="ray ray-1" d="M50 8.5 C53.2 8.5 55.2 11.1 54.6 14.8 L52.6 33.4 C52.3 35.2 51.3 36.2 50 36.2 C48.7 36.2 47.7 35.2 47.4 33.4 L45.4 14.8 C44.8 11.1 46.8 8.5 50 8.5 Z"/>
@@ -989,7 +989,10 @@ function togglePreview() {
 function stopPreview() {
   if (!previewOn) return;
   previewOn = false;
-  document.getElementById("photoView").src = "";
+  const img = document.getElementById("photoView");
+  img.removeAttribute("src");
+  img.style.display = "none";
+  document.getElementById("vfIdle").style.display = "flex";
   const badge = document.getElementById("vfBadge");
   badge.className = "vf-badge";
   badge.textContent = "대기 중";
