@@ -656,6 +656,24 @@
         </div>
       </div>
 
+      <div class="grp-title">연결할 안경 기기</div>
+      <div class="list-card">
+        <div class="list-col">
+          <label>기기 선택</label>
+          <select id="cfgDeviceType" onchange="onDeviceTypeChange()">
+            <option value="xiao">XIAO ESP32S3 (USB / Wi-Fi)</option>
+            <option value="m02s">M02S / HeyCyan (Mac BLE 브리지)</option>
+          </select>
+        </div>
+        <div id="m02sPanel" style="display:none;padding:12px 14px;border-top:1px solid var(--border)">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <button type="button" class="pill-sm on" onclick="scanM02S()" id="m02sScanBtn">주변 M02S 블루투스 스캔</button>
+            <button type="button" class="pill-sm" onclick="disconnectM02S()">연결 해제</button>
+          </div>
+          <div id="m02sList" style="font-size:12px;color:var(--gray)">M02S 전원을 켠 뒤 스캔을 눌러 연결하세요.</div>
+        </div>
+      </div>
+
       <div class="grp-title">AI 비서</div>
       <div class="list-card">
         <div class="list-col">
@@ -838,6 +856,18 @@ async function checkStatus() {
     const r = await fetch(apiUrl(`/api/glass/status?host=${encodeURIComponent(cfg.host)}`));
     if (!r.ok) throw new Error();
     const d = await r.json();
+    if (d.device === "M02S") {
+      const ok = !!d.connected;
+      dot.className = ok ? "conn-dot ok" : "conn-dot err";
+      lbl.textContent = ok ? (d.battery_pct >= 0 ? `M02S · ${d.battery_pct}%` : "M02S 연결됨") : "M02S 미연결";
+      document.getElementById("devBadge").textContent = ok ? "BLE 연결됨" : "BLE 대기";
+      document.getElementById("devFw").textContent = `M02S / HeyCyan · ${d.name || "BLE"} · GATT ${d.gatt_services || 0}`;
+      document.getElementById("stConn").textContent = ok ? "BLE 연결" : "미연결";
+      document.getElementById("stCam").textContent = ok ? "BLE 대기" : "-";
+      document.getElementById("stBat").textContent = d.battery_pct >= 0 ? `${d.battery_pct}%${d.charging ? " ⚡" : ""}` : "확인 대기";
+      if (!previewOn) document.getElementById("vfBadge").textContent = ok ? "M02S 준비됨" : "M02S 미연결";
+      return;
+    }
     dot.className = "conn-dot ok";
     lbl.textContent = d.battery_connected ? `연결됨 · ${d.battery_pct}%` : "연결됨";
     document.getElementById("devBadge").textContent = "연결됨";
@@ -1061,7 +1091,81 @@ function detectKeyProvider() {
   else if (k.startsWith("sk-")) { document.getElementById("cfgProvider").value = "openai"; populateModels("openai", "gpt-4o-mini"); h.textContent = "OpenAI 자동 선택됨"; }
   else h.textContent = "";
 }
+function onDeviceTypeChange() {
+  const t = document.getElementById("cfgDeviceType").value;
+  document.getElementById("m02sPanel").style.display = t === "m02s" ? "block" : "none";
+  if (t === "m02s") {
+    cfg.host = "m02s";
+    document.getElementById("cfgHost").value = "m02s";
+  } else if (cfg.host === "m02s") {
+    cfg.host = "myglass.local";
+    document.getElementById("cfgHost").value = "myglass.local";
+  }
+  localStorage.setItem("hj_cfg", JSON.stringify(cfg));
+  checkStatus();
+}
+
+async function scanM02S() {
+  const btn = document.getElementById("m02sScanBtn");
+  const list = document.getElementById("m02sList");
+  btn.disabled = true; btn.textContent = "스캔 중 (5초)...";
+  list.textContent = "주변 블루투스 기기를 찾고 있어요...";
+  try {
+    const r = await fetch(apiUrl("/api/m02s/scan?sec=5"));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "스캔 실패");
+    if (!d.devices || !d.devices.length) {
+      list.textContent = "발견된 BLE 기기가 없습니다. M02S 전원과 페어링 상태를 확인해 주세요.";
+    } else {
+      list.innerHTML = d.devices.slice(0, 8).map(dev => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+          <div>
+            <div style="color:${dev.likely_m02s ? "var(--yellow)" : "var(--ivory)"};font-weight:${dev.likely_m02s ? 600 : 400}">${dev.name}${dev.likely_m02s ? " ★" : ""}</div>
+            <div style="font-size:10px;color:var(--gray)">${dev.address} · ${dev.rssi}dBm</div>
+          </div>
+          <button type="button" class="pill-sm ${dev.likely_m02s ? "on" : ""}" onclick="connectM02S('${dev.address}','${(dev.name || "").replace(/'/g, "")}')">연결</button>
+        </div>
+      `).join("");
+    }
+  } catch (e) {
+    list.textContent = e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "주변 M02S 블루투스 스캔";
+  }
+}
+
+async function connectM02S(address, name) {
+  const list = document.getElementById("m02sList");
+  list.textContent = `${name || address} 연결 중...`;
+  try {
+    const r = await fetch(apiUrl("/api/m02s/connect"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address, name })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "연결 실패");
+    cfg.host = "m02s";
+    localStorage.setItem("hj_cfg", JSON.stringify(cfg));
+    list.textContent = `연결됨: ${d.name} (GATT ${d.gatt_services}개 서비스${d.battery_pct >= 0 ? ` · 배터리 ${d.battery_pct}%` : ""})`;
+    checkStatus();
+  } catch (e) {
+    list.textContent = e.message;
+  }
+}
+
+async function disconnectM02S() {
+  try {
+    await fetch(apiUrl("/api/m02s/disconnect"), { method: "POST" });
+    document.getElementById("m02sList").textContent = "M02S 연결을 해제했습니다.";
+    checkStatus();
+  } catch (e) {}
+}
+
 function loadSettingsUI() {
+  const isM02 = (cfg.host || "").toLowerCase().startsWith("m02s");
+  document.getElementById("cfgDeviceType").value = isM02 ? "m02s" : "xiao";
+  document.getElementById("m02sPanel").style.display = isM02 ? "block" : "none";
   document.getElementById("cfgBridge").value = cfg.bridge;
   document.getElementById("cfgHost").value = cfg.host;
   document.getElementById("cfgProvider").value = cfg.provider;
