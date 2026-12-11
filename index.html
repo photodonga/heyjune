@@ -763,6 +763,10 @@
 
       <div class="composer-bar">
         <div class="composer-box">
+          <input id="phonePhotoInput" type="file" accept="image/*" style="display:none" onchange="onPhonePhotoSelected(this)">
+          <button class="c-btn" onclick="document.getElementById('phonePhotoInput').click()" aria-label="사진 첨부">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
           <input id="textPrompt" type="text" placeholder="June에게 물어보기" onkeydown="if(event.key==='Enter')askText()">
           <button class="c-btn" onclick="askViaGlassMic()" aria-label="안경 마이크">
             <svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg>
@@ -914,6 +918,12 @@
       <img id="photoView" alt="">
       <div id="camIdle" class="cam-placeholder">화면을 탭하여 실시간 프리뷰를 시작하세요.</div>
       <div id="camBadge" class="cam-tag">대기 중</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;background:var(--bg);border-top:1px solid var(--border)">
+      <button id="camWbBtn" class="mini-btn" onclick="cycleQuickWb()">WB: 자동</button>
+      <button class="mini-btn" onclick="stepQuickAe(-1)">노출 -</button>
+      <span id="camAeLbl" style="font-size:12px;color:var(--gray);min-width:44px;text-align:center">AE 0</span>
+      <button class="mini-btn" onclick="stepQuickAe(1)">노출 +</button>
     </div>
     <div class="cam-controls">
       <div style="display:flex;justify-content:flex-start">
@@ -1714,12 +1724,93 @@ function analyzeMode(mode) {
   if (m) runAnalyze(m.text, m.label, false);
 }
 
+function onPhonePhotoSelected(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const b64 = String(fr.result).split(",")[1];
+    const promptEl = document.getElementById("textPrompt");
+    const q = (promptEl && promptEl.value.trim()) || "이 사진을 한국어로 간결하게 설명해 주세요.";
+    if (promptEl) promptEl.value = "";
+    runAnalyze(q, file.name || "첨부 사진", false, b64);
+    input.value = "";
+  };
+  fr.readAsDataURL(file);
+}
+
+const WB_LABELS = ["자동", "맑음", "흐림", "형광등", "전구"];
+async function applyQuickCamAdjust(ae, wb) {
+  localStorage.setItem("hj_ae", String(ae));
+  localStorage.setItem("hj_wb", String(wb));
+  const aeEl = document.getElementById("camAeLbl");
+  const wbEl = document.getElementById("camWbBtn");
+  if (aeEl) aeEl.textContent = `AE ${ae > 0 ? "+" + ae : ae}`;
+  if (wbEl) wbEl.textContent = `WB: ${WB_LABELS[wb] || "자동"}`;
+  try {
+    await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}&ae=${ae}&wb=${wb}`));
+  } catch (e) {}
+}
+function cycleQuickWb() {
+  const cur = parseInt(localStorage.getItem("hj_wb") || "0", 10) || 0;
+  const nxt = (cur + 1) % 5;
+  const ae = parseInt(localStorage.getItem("hj_ae") || "0", 10) || 0;
+  applyQuickCamAdjust(ae, nxt);
+}
+function stepQuickAe(delta) {
+  const cur = parseInt(localStorage.getItem("hj_ae") || "0", 10) || 0;
+  const nxt = Math.max(-2, Math.min(2, cur + delta));
+  const wb = parseInt(localStorage.getItem("hj_wb") || "0", 10) || 0;
+  applyQuickCamAdjust(nxt, wb);
+}
+
+async function handleVoiceCommand(q) {
+  const t = q.replace(/\s+/g, "");
+  if (/사진찍|촬영해|저장해/.test(t)) {
+    await saveToSD();
+    if (cfg.autoTts) speakStr("사진을 촬영해 저장했습니다.");
+    return true;
+  }
+  if (/초점맞|오토포커스|포커스맞/.test(t)) {
+    await triggerFocus();
+    if (cfg.autoTts) speakStr("초점을 맞췄습니다.");
+    return true;
+  }
+  if (/배터리|상태알려/.test(t)) {
+    await checkStatus(false);
+    const msg = deviceState
+      ? `안경이 연결되어 있습니다. ${deviceState.battery_connected ? "배터리는 " + deviceState.battery_pct + "퍼센트," : "USB 전원 상태이며,"} SD카드 사진은 ${sdFiles.length}장입니다.`
+      : "현재 안경이 연결되어 있지 않습니다.";
+    showToast(msg);
+    if (cfg.autoTts) speakStr(msg);
+    return true;
+  }
+  if (/통역켜|통역시작|통역모드/.test(t)) {
+    openInterpreter();
+    return true;
+  }
+  if (/라이브대화|라이브모드|라이브켜/.test(t)) {
+    openLiveMode();
+    return true;
+  }
+  const navMatch = q.match(/(.+?)(?:까지|으로|로)\s*(?:길\s*안내|도보\s*안내|안내해|가자|길찾기)/);
+  if (navMatch && navMatch[1].trim()) {
+    const dest = navMatch[1].trim();
+    switchTab("photos");
+    switchPhotoSeg("map");
+    document.getElementById("navDest").value = dest;
+    await startWalkingNav();
+    return true;
+  }
+  return false;
+}
+
 function askText() {
   const i = document.getElementById("textPrompt");
   const q = i.value.trim();
   if (!q) return;
   i.value = "";
-  runAnalyze(q, q, true);
+  handleVoiceCommand(q).then(handled => { if (!handled) runAnalyze(q, q, true); });
 }
 
 async function askViaGlassMic() {
@@ -1791,7 +1882,7 @@ function startVoiceAsk() {
   voiceRec.onend = () => {
     const q = finalTxt.trim();
     stopVoiceAsk();
-    if (q) runAnalyze(q, q, true);
+    if (q) handleVoiceCommand(q).then(handled => { if (!handled) runAnalyze(q, q, true); });
   };
   voiceRec.onerror = () => stopVoiceAsk();
   try { voiceRec.start(); } catch (e) { stopVoiceAsk(); }
@@ -2031,7 +2122,10 @@ function openSettingsSub(section) {
         <div class="list-row static"><span class="row-title">안경 SD카드 사진</span><span class="row-right">${deviceState && deviceState.sd_ready ? sdFiles.length + "장" : "확인 불가"}</span></div>
         <div class="list-row static"><span class="row-title">로컬 AI 기억</span><span class="row-right">${memoryItems.length}건</span></div>
       </div>
-      <div style="margin-top:16px"><button class="btn-secondary" style="border-color:var(--danger);color:var(--danger)" onclick="clearAllMemory()">AI 기억 전체 삭제</button></div>
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+        <button class="btn-secondary" onclick="exportMemoryMarkdown()">AI 기억 내보내기 (.md)</button>
+        <button class="btn-secondary" style="border-color:var(--danger);color:var(--danger)" onclick="clearAllMemory()">AI 기억 전체 삭제</button>
+      </div>
     `;
   } else if (section === "privacy") {
     body.innerHTML = `
@@ -2204,6 +2298,22 @@ async function runDiagnostics() {
     lines.push(`M02S Bridge (${r2.status}): ${await r2.text()}`);
   } catch (e) { lines.push(`M02S Bridge Error: ${e.message}`); }
   out.textContent = lines.join("\n\n");
+}
+
+function exportMemoryMarkdown() {
+  if (!memoryItems.length) { showToast("내보낼 AI 기억이 없습니다."); return; }
+  const lines = ["# HeyJune AI 기억 일기", ""];
+  memoryItems.forEach(m => {
+    lines.push(`## ${m.date || ""} ${m.time || ""} — ${m.q || ""}`);
+    if (m.locLabel) lines.push(`- 위치: ${m.locLabel}`);
+    lines.push("", m.a || "", "");
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `heyjune-memory-${new Date().toISOString().slice(0, 10)}.md`;
+  a.click();
+  showToast(`AI 기억 ${memoryItems.length}건을 내보냈습니다.`);
 }
 
 function clearAllMemory() {
