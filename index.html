@@ -709,7 +709,14 @@
             <div id="navStepTxt" class="chat-a" style="font-size:14px"></div>
           </div>
           <div id="mapBox" style="width:100%;height:320px;border-radius:14px;overflow:hidden;border:1px solid var(--border)"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--gray)">
+          <div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px">
+            <button class="mini-btn" onclick="searchNearby('cafe')">카페</button>
+            <button class="mini-btn" onclick="searchNearby('pharmacy')">약국</button>
+            <button class="mini-btn" onclick="searchNearby('convenience')">편의점</button>
+            <button class="mini-btn" onclick="searchNearby('restaurant')">식당</button>
+            <button class="mini-btn" onclick="searchNearby('toilets')">화장실</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--gray)">
             <span id="mapInfoTxt">GPS를 켜면 현재 위치와 기억 핀이 표시됩니다.</span>
             <button class="mini-btn" onclick="toggleGPS(true)">내 위치</button>
           </div>
@@ -916,14 +923,20 @@
     </div>
     <div class="cam-stage" onclick="togglePreview()">
       <img id="photoView" alt="">
+      <div id="camGridOverlay" style="display:none;position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.22) 1px,transparent 1px);background-size:33.33% 33.33%"></div>
       <div id="camIdle" class="cam-placeholder">화면을 탭하여 실시간 프리뷰를 시작하세요.</div>
       <div id="camBadge" class="cam-tag">대기 중</div>
     </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;background:var(--bg);border-top:1px solid var(--border)">
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;background:var(--bg);border-top:1px solid var(--border);overflow-x:auto">
       <button id="camWbBtn" class="mini-btn" onclick="cycleQuickWb()">WB: 자동</button>
-      <button class="mini-btn" onclick="stepQuickAe(-1)">노출 -</button>
-      <span id="camAeLbl" style="font-size:12px;color:var(--gray);min-width:44px;text-align:center">AE 0</span>
-      <button class="mini-btn" onclick="stepQuickAe(1)">노출 +</button>
+      <button class="mini-btn" onclick="stepQuickAe(-1)">AE-</button>
+      <span id="camAeLbl" style="font-size:11px;color:var(--gray);min-width:34px;text-align:center">AE 0</span>
+      <button class="mini-btn" onclick="stepQuickAe(1)">AE+</button>
+      <button id="camZoomBtn" class="mini-btn" onclick="cycleCamZoom()">1x</button>
+      <button id="camGridBtn" class="mini-btn" onclick="toggleCamGrid()">격자</button>
+      <button id="camTimerBtn" class="mini-btn" onclick="cycleCamTimer()">타이머</button>
+      <button class="mini-btn" onclick="burstCapture3()">3연사</button>
+      <button class="mini-btn on" onclick="scanQrNow()">QR</button>
     </div>
     <div class="cam-controls">
       <div style="display:flex;justify-content:flex-start">
@@ -1035,9 +1048,10 @@
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--border)">
       <div id="interpStatus" style="font-size:12px;color:var(--gray);text-align:center">대기 중</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <button class="btn-primary" onclick="startInterpListen('A')">내 말 통역</button>
-        <button class="btn-secondary" onclick="startInterpListen('B')">상대방 말 통역</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <button class="btn-primary" style="min-height:44px;font-size:13px" onclick="startInterpListen('A')">내 말</button>
+        <button class="btn-secondary" style="min-height:44px;font-size:13px" onclick="startInterpListen('B')">상대방</button>
+        <button id="interpAutoBtn" class="btn-secondary" style="min-height:44px;font-size:13px" onclick="toggleAutoInterp()">연속 자동</button>
       </div>
     </div>
   </div>
@@ -1059,10 +1073,47 @@
         <button class="list-row" onclick="closeAiMoreSheet();openLiveMode()"><span class="row-title">Live 연속 대화</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button class="list-row" onclick="closeAiMoreSheet();askViaGlassMic()"><span class="row-title">안경 내장 마이크 질문</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button class="list-row" onclick="closeAiMoreSheet();toggleDocent(!docentTimer)"><span class="row-title">도슨트 모드 (25초 자동 해설)</span><span id="sheetDocentVal" style="font-size:13px;color:var(--gray)">꺼짐</span></button>
+        <button class="list-row" onclick="closeAiMoreSheet();toggleSafetyAssist()"><span class="row-title">보행 안전 보조 (장애물·신호등)</span><span id="sheetSafetyVal" style="font-size:13px;color:var(--gray)">꺼짐</span></button>
+        <button class="list-row" onclick="closeAiMoreSheet();openMeetingOverlay()"><span class="row-title">회의 · 강의 녹음 및 요약</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button class="list-row" onclick="closeAiMoreSheet();openToolsHub('todo')"><span class="row-title">할 일 · 가계부 · 식단 · 문서 스캔</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button class="list-row" onclick="closeAiMoreSheet();scanBusinessCardVcf()"><span class="row-title">명함 스캔 → 연락처(.vcf) 저장</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button class="list-row" onclick="closeAiMoreSheet();briefWeatherNow()"><span class="row-title">현재 위치 날씨 · 일몰 브리핑</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button class="list-row" onclick="closeAiMoreSheet();briefFxNow()"><span class="row-title">실시간 환율 조회</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button class="list-row" onclick="closeAiMoreSheet();toggleGPS()"><span class="row-title">GPS 위치 인식</span><span id="sheetGpsVal" style="font-size:13px;color:var(--gray)">꺼짐</span></button>
         <button class="list-row" onclick="closeAiMoreSheet();switchTab('photos');switchPhotoSeg('mem')"><span class="row-title">AI 기억 검색 및 하루 요약</span><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
     </div>
+  </div>
+
+  <!-- MEETING RECORDER & SUMMARIZER OVERLAY -->
+  <div id="meetingOverlay" class="overlay-screen" style="justify-content:space-between;padding:calc(16px + var(--safe-t)) 20px calc(24px + var(--safe-b))">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="sub-title">회의 · 강의 녹음 요약</span>
+      <button class="mini-btn" onclick="closeMeetingOverlay()">닫기</button>
+    </div>
+    <div id="meetingTranscript" class="scroll-body" style="padding:12px 0;font-size:14px;line-height:1.6;white-space:pre-wrap;color:var(--ivory)">녹음 시작을 누르면 실시간으로 받아쓰고 핵심 요약과 할 일을 정리합니다.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px;border-top:1px solid var(--border)">
+      <button id="meetingRecBtn" class="btn-primary" onclick="toggleMeetingRec()">녹음 시작</button>
+      <button class="btn-secondary" onclick="summarizeMeetingNow()">요약 및 할 일 추출</button>
+    </div>
+  </div>
+
+  <!-- PRODUCTIVITY TOOLS HUB (To-Do / Expenses / Diet / Doc Scan) -->
+  <div id="toolsSheet" class="overlay-screen">
+    <div class="sub-header">
+      <button class="icon-btn" onclick="document.getElementById('toolsSheet').classList.remove('open')" aria-label="닫기">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="sub-title">실용 기록 도구</span>
+      <div style="width:44px"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 16px;border-bottom:1px solid var(--border)">
+      <button id="tl-todo" class="mini-btn on" onclick="openToolsHub('todo')">할 일</button>
+      <button id="tl-expense" class="mini-btn" onclick="openToolsHub('expense')">가계부</button>
+      <button id="tl-diet" class="mini-btn" onclick="openToolsHub('diet')">식단</button>
+      <button id="tl-doc" class="mini-btn" onclick="openToolsHub('doc')">문서스캔</button>
+    </div>
+    <div id="toolsBody" class="scroll-body"></div>
   </div>
 
   <!-- DELETE CONFIRMATION SHEET -->
@@ -1643,6 +1694,8 @@ function resetChat() {
 function openAiMoreSheet() {
   document.getElementById("sheetGpsVal").textContent = currentLoc ? (currentLoc.label || "켜짐") : "꺼짐";
   document.getElementById("sheetDocentVal").textContent = docentTimer ? "켜짐" : "꺼짐";
+  const sv = document.getElementById("sheetSafetyVal");
+  if (sv) sv.textContent = safetyTimer ? "켜짐" : "꺼짐";
   document.getElementById("aiMoreSheet").classList.add("open");
 }
 function closeAiMoreSheet() { document.getElementById("aiMoreSheet").classList.remove("open"); }
@@ -1791,6 +1844,22 @@ async function handleVoiceCommand(q) {
   }
   if (/라이브대화|라이브모드|라이브켜/.test(t)) {
     openLiveMode();
+    return true;
+  }
+  if (/날씨|기온|일몰/.test(t)) {
+    await briefWeatherNow();
+    return true;
+  }
+  if (/환율/.test(t)) {
+    await briefFxNow();
+    return true;
+  }
+  const memoMatch = q.match(/(.+?)\s*(?:메모해|할\s*일\s*추가|기억해\s*둬)/);
+  if (memoMatch && memoMatch[1].trim()) {
+    addTodoItem(memoMatch[1].trim());
+    const msg = `할 일에 "${memoMatch[1].trim()}" 항목을 추가했습니다.`;
+    showToast(msg);
+    if (cfg.autoTts) speakStr(msg);
     return true;
   }
   const navMatch = q.match(/(.+?)(?:까지|으로|로)\s*(?:길\s*안내|도보\s*안내|안내해|가자|길찾기)/);
@@ -2124,6 +2193,7 @@ function openSettingsSub(section) {
       </div>
       <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
         <button class="btn-secondary" onclick="exportMemoryMarkdown()">AI 기억 내보내기 (.md)</button>
+        <button class="btn-secondary" onclick="exportTravelReportHtml()">오늘 여행 리포트 저장 (.html)</button>
         <button class="btn-secondary" style="border-color:var(--danger);color:var(--danger)" onclick="clearAllMemory()">AI 기억 전체 삭제</button>
       </div>
     `;
@@ -2638,6 +2708,383 @@ if (window.visualViewport) {
     document.documentElement.style.setProperty("--kb", (kb > 40 ? kb : 0) + "px");
   };
   window.visualViewport.addEventListener("resize", onVpResize);
+}
+
+/* ===========================================================================
+   All-In-One Extended Smart-Glass Tools (Camera, Productivity, Travel, Webhook)
+   =========================================================================== */
+let camZoomLevel = 1, camTimerSec = 0, safetyTimer = null, autoInterpOn = false;
+let meetingRec = null, meetingActive = false, meetingText = "";
+let nearbyLayer = null;
+
+function cycleCamZoom() {
+  camZoomLevel = camZoomLevel === 1 ? 2 : (camZoomLevel === 2 ? 3 : 1);
+  document.getElementById("camZoomBtn").textContent = camZoomLevel + "x";
+  document.getElementById("photoView").style.transform = `scale(${camZoomLevel})`;
+}
+function toggleCamGrid() {
+  const g = document.getElementById("camGridOverlay");
+  const on = g.style.display === "none";
+  g.style.display = on ? "block" : "none";
+  document.getElementById("camGridBtn").classList.toggle("on", on);
+}
+function cycleCamTimer() {
+  camTimerSec = camTimerSec === 0 ? 3 : (camTimerSec === 3 ? 5 : 0);
+  const b = document.getElementById("camTimerBtn");
+  b.textContent = camTimerSec ? `${camTimerSec}초` : "타이머";
+  b.classList.toggle("on", camTimerSec > 0);
+}
+async function burstCapture3() {
+  showToast("3장 연사 촬영 중...");
+  let ok = 0;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(apiUrl(`/api/glass/sd/save?host=${encodeURIComponent(cfg.host)}`));
+      if (r.ok) ok++;
+    } catch (e) {}
+  }
+  showToast(`연사 ${ok}장을 SD카드에 저장했습니다.`);
+  loadSdGallery(false);
+}
+async function scanQrNow() {
+  showToast("QR · 바코드 스캔 중...");
+  try {
+    const r = await fetch(apiUrl(`/api/glass/capture?host=${encodeURIComponent(cfg.host)}&t=${Date.now()}`), { cache: "no-store" });
+    if (!r.ok) throw new Error("촬영 실패");
+    const blob = await r.blob();
+    if ("BarcodeDetector" in window) {
+      try {
+        const bmp = await createImageBitmap(blob);
+        const det = new BarcodeDetector();
+        const codes = await det.detect(bmp);
+        if (codes && codes.length) {
+          const val = codes[0].rawValue;
+          showToast(`인식됨: ${val}`);
+          if (/^https?:\/\//i.test(val) && confirm(`링크를 열까요?\n${val}`)) window.open(val, "_blank");
+          return;
+        }
+      } catch (e) {}
+    }
+    const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+    closeCameraScreen();
+    runAnalyze("이 이미지에 있는 QR코드, 바코드, URL 또는 상품 정보를 정확히 읽어 알려 주세요.", "QR · 바코드 스캔", false, b64);
+  } catch (e) { showToast(e.message, true); }
+}
+
+// Continuous Auto Interpreter
+function toggleAutoInterp() {
+  autoInterpOn = !autoInterpOn;
+  const b = document.getElementById("interpAutoBtn");
+  b.classList.toggle("btn-primary", autoInterpOn);
+  b.classList.toggle("btn-secondary", !autoInterpOn);
+  b.textContent = autoInterpOn ? "연속 중지" : "연속 자동";
+  if (autoInterpOn) runAutoInterpLoop();
+  else if (interpRec) { try { interpRec.stop(); } catch (e) {} }
+}
+function runAutoInterpLoop() {
+  if (!autoInterpOn) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { autoInterpOn = false; showToast("음성 인식을 지원하지 않습니다.", true); return; }
+  const langA = document.getElementById("interpLangA").value;
+  const langB = document.getElementById("interpLangB").value;
+  interpRec = new SR();
+  interpRec.lang = SPEECH_LOCALE[langA] || "ko-KR";
+  interpRec.interimResults = false;
+  document.getElementById("interpStatus").textContent = "자동 연속 통역 듣는 중...";
+  interpRec.onresult = async (ev) => {
+    const spoken = ev.results[0][0].transcript.trim();
+    if (!spoken || !autoInterpOn) return;
+    document.getElementById("interpStatus").textContent = "자동 통역 중...";
+    try {
+      const r = await fetch(apiUrl("/api/translate"), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, text: spoken, lang_a: langA, lang_b: langB, target: "auto" })
+      });
+      const d = await r.json();
+      if (r.ok && d.translated) {
+        const card = document.createElement("div");
+        card.className = "chat-card";
+        card.innerHTML = `<div class="chat-q"><span>${escHtml(spoken)}</span><span>자동</span></div><div class="chat-a">${escHtml(d.translated)}</div>`;
+        document.getElementById("interpFeed").prepend(card);
+        speakLang(d.translated, d.target_lang || langB, () => { if (autoInterpOn) setTimeout(runAutoInterpLoop, 300); });
+        return;
+      }
+    } catch (e) {}
+    if (autoInterpOn) setTimeout(runAutoInterpLoop, 800);
+  };
+  interpRec.onerror = () => { if (autoInterpOn) setTimeout(runAutoInterpLoop, 900); };
+  try { interpRec.start(); } catch (e) {}
+}
+
+// Safety Assist Mode
+function toggleSafetyAssist() {
+  if (safetyTimer) {
+    clearInterval(safetyTimer); safetyTimer = null;
+    showToast("보행 안전 보조를 껐습니다.");
+    return;
+  }
+  if (!cfg.apiKey) { showToast("API 키를 먼저 입력해 주세요.", true); return; }
+  safetyTimer = setInterval(() => {
+    if (aiBusy || isListening || document.hidden || !deviceState) return;
+    runAnalyze("전방에 계단, 장애물, 차량, 횡단보도 신호등 색상이 있다면 아주 짧게 1문장으로 경고해 주세요. 위험 요소가 없으면 '전방 안전합니다'라고만 답하세요.", "안전 보조", false);
+  }, 10000);
+  showToast("보행 안전 보조를 켰습니다 (10초 간격).");
+}
+
+// Meeting Recorder & Summarizer
+function openMeetingOverlay() {
+  if (!cfg.apiKey) { showToast("API 키를 먼저 입력해 주세요.", true); return; }
+  document.getElementById("meetingOverlay").classList.add("open");
+}
+function closeMeetingOverlay() {
+  if (meetingActive) toggleMeetingRec();
+  document.getElementById("meetingOverlay").classList.remove("open");
+}
+function toggleMeetingRec() {
+  const btn = document.getElementById("meetingRecBtn");
+  if (meetingActive) {
+    meetingActive = false;
+    if (meetingRec) { try { meetingRec.stop(); } catch (e) {} }
+    btn.textContent = "녹음 시작";
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast("음성 인식을 지원하지 않는 브라우저입니다.", true); return; }
+  meetingActive = true;
+  btn.textContent = "녹음 중지";
+  const el = document.getElementById("meetingTranscript");
+  if (!meetingText) el.textContent = "";
+  const startChunk = () => {
+    if (!meetingActive) return;
+    meetingRec = new SR();
+    meetingRec.lang = "ko-KR";
+    meetingRec.continuous = true;
+    meetingRec.interimResults = false;
+    meetingRec.onresult = (ev) => {
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) {
+          meetingText += (meetingText ? "\n" : "") + ev.results[i][0].transcript.trim();
+          el.textContent = meetingText;
+        }
+      }
+    };
+    meetingRec.onend = () => { if (meetingActive) setTimeout(startChunk, 250); };
+    try { meetingRec.start(); } catch (e) {}
+  };
+  startChunk();
+}
+async function summarizeMeetingNow() {
+  if (!meetingText.trim()) { showToast("먼저 회의 내용을 녹음해 주세요."); return; }
+  showToast("회의 요약 및 할 일 추출 중...");
+  try {
+    const r = await fetch(apiUrl("/api/memory_ask"), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, prompt: `다음 회의/강의 녹취를 [핵심 요약 3줄]과 [할 일(Action Items)]로 한국어 정리해 주세요.\n\n${meetingText}` })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "요약 실패");
+    document.getElementById("meetingTranscript").textContent = d.answer + "\n\n--- 원문 ---\n" + meetingText;
+    memoryItems.unshift({ q: "회의 요약", a: d.answer, date: new Date().toISOString().slice(0,10), time: new Date().toTimeString().slice(0,5) });
+    persistMemory();
+    if (cfg.autoTts) speakStr(d.answer);
+  } catch (e) { showToast(e.message, true); }
+}
+
+// Productivity Tools Hub (To-Do / Expenses CSV / Diet / Doc Scan)
+function loadStore(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } }
+function saveStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function addTodoItem(text) {
+  const arr = loadStore("hj_todos");
+  arr.unshift({ text, done: false, date: new Date().toISOString().slice(0,10) });
+  saveStore("hj_todos", arr);
+}
+function openToolsHub(tab) {
+  document.getElementById("toolsSheet").classList.add("open");
+  ["todo","expense","diet","doc"].forEach(k => document.getElementById("tl-" + k).classList.toggle("on", k === tab));
+  const body = document.getElementById("toolsBody");
+  if (tab === "todo") {
+    const arr = loadStore("hj_todos");
+    body.innerHTML = `
+      <div class="composer-box" style="margin:12px 0;border-radius:12px">
+        <input id="todoIn" type="text" placeholder="할 일 또는 메모 입력" onkeydown="if(event.key==='Enter'){if(this.value.trim()){addTodoItem(this.value.trim());openToolsHub('todo');}}">
+        <button class="mini-btn on" onclick="const v=document.getElementById('todoIn').value.trim();if(v){addTodoItem(v);openToolsHub('todo');}">추가</button>
+      </div>
+      <div class="group-list">${arr.length ? arr.map((t, i) => `
+        <div class="list-row static">
+          <label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer">
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="const a=loadStore('hj_todos');a[${i}].done=this.checked;saveStore('hj_todos',a);openToolsHub('todo')">
+            <span style="text-decoration:${t.done ? "line-through" : "none"};color:${t.done ? "var(--gray)" : "var(--ivory)"}">${escHtml(t.text)}</span>
+          </label>
+          <button class="mini-btn" onclick="const a=loadStore('hj_todos');a.splice(${i},1);saveStore('hj_todos',a);openToolsHub('todo')">삭제</button>
+        </div>`).join("") : `<div class="empty-state">등록된 할 일이 없습니다.</div>`}</div>`;
+  } else if (tab === "expense") {
+    const arr = loadStore("hj_expenses");
+    const total = arr.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    body.innerHTML = `
+      <div style="display:flex;gap:8px;margin:12px 0">
+        <button class="btn-primary" style="min-height:44px;font-size:13px" onclick="captureExpenseAI()">영수증 찍어 기록</button>
+        <button class="btn-secondary" style="min-height:44px;font-size:13px" onclick="exportExpensesCsv()">CSV 다운로드</button>
+      </div>
+      <div style="font-size:13px;color:var(--gray);margin-bottom:8px">누적 합계: <strong style="color:var(--ivory)">${total.toLocaleString()}원</strong></div>
+      <div class="group-list">${arr.length ? arr.map(e => `<div class="list-row static"><div><div class="row-title">${escHtml(e.store)}</div><div class="row-sub">${escHtml(e.date)}</div></div><span class="row-right">${Number(e.amount || 0).toLocaleString()}원</span></div>`).join("") : `<div class="empty-state">기록된 영수증이 없습니다.</div>`}</div>`;
+  } else if (tab === "diet") {
+    const arr = loadStore("hj_diet");
+    const today = new Date().toISOString().slice(0,10);
+    const kcal = arr.filter(x => x.date === today).reduce((s, x) => s + (Number(x.kcal) || 0), 0);
+    body.innerHTML = `
+      <div style="margin:12px 0"><button class="btn-primary" style="min-height:44px;font-size:14px" onclick="captureDietAI()">음식 찍어 칼로리 기록</button></div>
+      <div style="font-size:13px;color:var(--gray);margin-bottom:8px">오늘 섭취 칼로리: <strong style="color:var(--ivory)">${kcal.toLocaleString()} kcal</strong></div>
+      <div class="group-list">${arr.length ? arr.map(d => `<div class="list-row static"><div><div class="row-title">${escHtml(d.food)}</div><div class="row-sub">${escHtml(d.date)} · ${escHtml(d.note || "")}</div></div><span class="row-right">${d.kcal} kcal</span></div>`).join("") : `<div class="empty-state">기록된 식단이 없습니다.</div>`}</div>`;
+  } else if (tab === "doc") {
+    const pages = loadStore("hj_doc_pages");
+    body.innerHTML = `
+      <div style="display:flex;gap:8px;margin:12px 0">
+        <button class="btn-primary" style="min-height:44px;font-size:13px" onclick="captureDocPageAI()">페이지 스캔 추가</button>
+        <button class="btn-secondary" style="min-height:44px;font-size:13px" onclick="exportDocBundleMd()">문서 저장 (.md)</button>
+      </div>
+      <div class="group-list">${pages.length ? pages.map((p, i) => `<div class="list-row static"><div><div class="row-title">페이지 ${i + 1}</div><div class="row-sub">${escHtml(p.slice(0, 90))}...</div></div></div>`).join("") : `<div class="empty-state">스캔된 페이지가 없습니다.</div>`}</div>`;
+  }
+}
+
+async function _quickVisionJson(prompt) {
+  const r = await fetch(apiUrl("/api/analyze"), {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider: cfg.provider, model: cfg.model, api_key: cfg.apiKey, prompt, glass_host: cfg.host, reuse_last: false })
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || "분석 실패");
+  return d.answer;
+}
+
+async function captureExpenseAI() {
+  if (!cfg.apiKey) { showToast("API 키를 먼저 입력해 주세요.", true); return; }
+  showToast("영수증 인식 중...");
+  try {
+    const ans = await _quickVisionJson("이 영수증에서 상호명과 총 결제금액(원화 숫자만)을 뽑아 반드시 '상호|금액' 한 줄로만 출력하세요. 예: 스타벅스|5500");
+    const [store, amtRaw] = ans.split("|");
+    const amount = parseInt((amtRaw || "0").replace(/[^0-9]/g, ""), 10) || 0;
+    const arr = loadStore("hj_expenses");
+    arr.unshift({ store: (store || "영수증").trim(), amount, date: new Date().toISOString().slice(0,10) });
+    saveStore("hj_expenses", arr);
+    showToast(`${store} ${amount.toLocaleString()}원 기록됨`);
+    openToolsHub("expense");
+  } catch (e) { showToast(e.message, true); }
+}
+function exportExpensesCsv() {
+  const arr = loadStore("hj_expenses");
+  if (!arr.length) { showToast("내보낼 영수증이 없습니다."); return; }
+  const csv = "\uFEFF날짜,상호,금액(원)\n" + arr.map(e => `${e.date},"${(e.store||"").replace(/"/g,'""')}",${e.amount}`).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `heyjune-expenses-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+async function captureDietAI() {
+  if (!cfg.apiKey) { showToast("API 키를 먼저 입력해 주세요.", true); return; }
+  showToast("음식 칼로리 분석 중...");
+  try {
+    const ans = await _quickVisionJson("이 음식의 이름, 예상 칼로리(숫자만), 짧은 영양 한줄평을 반드시 '음식명|칼로리|한줄평' 한 줄로만 출력하세요. 예: 비빔밥|650|채소와 단백질 균형");
+    const [food, kcalRaw, note] = ans.split("|");
+    const kcal = parseInt((kcalRaw || "0").replace(/[^0-9]/g, ""), 10) || 0;
+    const arr = loadStore("hj_diet");
+    arr.unshift({ food: (food || "음식").trim(), kcal, note: (note || "").trim(), date: new Date().toISOString().slice(0,10) });
+    saveStore("hj_diet", arr);
+    showToast(`${food} (${kcal} kcal) 기록됨`);
+    openToolsHub("diet");
+  } catch (e) { showToast(e.message, true); }
+}
+async function captureDocPageAI() {
+  if (!cfg.apiKey) { showToast("API 키를 먼저 입력해 주세요.", true); return; }
+  showToast("문서 페이지 텍스트 추출 중...");
+  try {
+    const ans = await _quickVisionJson("이 문서/책 페이지의 모든 글자를 읽기 좋게 원문 그대로 텍스트로 추출해 주세요.");
+    const pages = loadStore("hj_doc_pages");
+    pages.push(ans);
+    saveStore("hj_doc_pages", pages);
+    showToast(`페이지 ${pages.length} 추가됨`);
+    openToolsHub("doc");
+  } catch (e) { showToast(e.message, true); }
+}
+function exportDocBundleMd() {
+  const pages = loadStore("hj_doc_pages");
+  if (!pages.length) { showToast("저장할 스캔 페이지가 없습니다."); return; }
+  const md = pages.map((p, i) => `## Page ${i + 1}\n\n${p}`).join("\n\n---\n\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+  a.download = `heyjune-scan-${new Date().toISOString().slice(0,10)}.md`;
+  a.click();
+}
+
+// Business Card -> vCard (.vcf)
+async function scanBusinessCardVcf() {
+  if (!cfg.apiKey) { showToast("API 키를 먼저 입력해 주세요.", true); return; }
+  showToast("명함 정보 추출 중...");
+  try {
+    const ans = await _quickVisionJson("이 명함에서 이름, 회사, 전화번호, 이메일을 뽑아 반드시 '이름|회사|전화|이메일' 한 줄로만 출력하세요.");
+    const [name, org, tel, email] = ans.split("|").map(s => (s || "").trim());
+    const vcf = `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nORG:${org}\nTEL:${tel}\nEMAIL:${email}\nEND:VCARD`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([vcf], { type: "text/vcard;charset=utf-8" }));
+    a.download = `${name || "contact"}.vcf`;
+    a.click();
+    showToast(`연락처(${name || "명함"}.vcf)를 저장했습니다.`);
+  } catch (e) { showToast(e.message, true); }
+}
+
+// Live Weather, FX, Nearby POIs, Travel Report HTML
+async function briefWeatherNow() {
+  const lat = currentLoc ? currentLoc.lat : 37.5665;
+  const lng = currentLoc ? currentLoc.lng : 126.9780;
+  try {
+    const r = await fetch(apiUrl(`/api/info/weather?lat=${lat}&lng=${lng}`));
+    const w = await r.json();
+    if (!r.ok) throw new Error(w.error || "날씨 조회 실패");
+    const msg = `현재 ${w.condition}, 기온 ${w.temp}도(체감 ${w.feels_like}도), 강수확률 ${w.rain_prob}%이며 일몰은 ${w.sunset}입니다.`;
+    showToast(msg);
+    if (cfg.autoTts) speakStr(msg);
+  } catch (e) { showToast(e.message, true); }
+}
+async function briefFxNow() {
+  try {
+    const r = await fetch(apiUrl("/api/info/fx"));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "환율 조회 실패");
+    const k = d.krw_per || {};
+    const msg = `실시간 환율: 1달러 ${k.USD || "-"}원, 100엔 ${k.JPY ? Math.round(k.JPY * 100) : "-"}원, 1유로 ${k.EUR || "-"}원입니다.`;
+    showToast(msg);
+    if (cfg.autoTts) speakStr(msg);
+  } catch (e) { showToast(e.message, true); }
+}
+async function searchNearby(kind) {
+  initOrRefreshMap();
+  const lat = currentLoc ? currentLoc.lat : 37.5665;
+  const lng = currentLoc ? currentLoc.lng : 126.9780;
+  document.getElementById("mapInfoTxt").textContent = "주변 장소 탐색 중...";
+  try {
+    const r = await fetch(apiUrl(`/api/geo/nearby?lat=${lat}&lng=${lng}&type=${encodeURIComponent(kind)}`));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "검색 실패");
+    if (!nearbyLayer) nearbyLayer = L.layerGroup().addTo(leafMap);
+    nearbyLayer.clearLayers();
+    (d.places || []).forEach(p => {
+      L.circleMarker([p.lat, p.lng], { radius: 7, fillColor: "#5AA9E6", color: "#fff", weight: 2, fillOpacity: 0.95 })
+        .bindPopup(`<b>${escHtml(p.name)}</b><br>${p.distance_m}m`)
+        .addTo(nearbyLayer);
+    });
+    document.getElementById("mapInfoTxt").textContent = `주변 ${(d.places || []).length}곳을 찾았습니다.`;
+  } catch (e) { document.getElementById("mapInfoTxt").textContent = e.message; }
+}
+function exportTravelReportHtml() {
+  const today = new Date().toISOString().slice(0, 10);
+  const items = memoryItems.filter(m => m.date === today);
+  const src = items.length ? items : memoryItems.slice(0, 30);
+  if (!src.length) { showToast("리포트로 만들 기록이 없습니다."); return; }
+  const html = `<!doctype html><html lang="ko"><meta charset="utf-8"><title>HeyJune 여행 리포트 ${today}</title><body style="font-family:-apple-system,sans-serif;max-width:680px;margin:32px auto;padding:0 20px;line-height:1.6"><h1>HeyJune 하루 리포트 (${today})</h1>${src.map(m => `<article style="border-bottom:1px solid #ddd;padding:16px 0"><div style="color:#666;font-size:13px">${escHtml(m.date)} ${escHtml(m.time)} ${m.locLabel ? "· " + escHtml(m.locLabel) : ""}</div><h3>${escHtml(m.q)}</h3><p>${escHtml(m.a)}</p></article>`).join("")}</body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  a.download = `heyjune-report-${today}.html`;
+  a.click();
+  showToast("여행 리포트(.html)를 저장했습니다.");
 }
 
 // Initial Boot
