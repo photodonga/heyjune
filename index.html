@@ -901,7 +901,10 @@
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <span class="sub-title">실시간 카메라</span>
-      <button id="previewToggleBtn" class="mini-btn" onclick="togglePreview()">프리뷰 켜기</button>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button id="afFocusBtn" class="mini-btn" onclick="triggerFocus()">초점 AF</button>
+        <button id="previewToggleBtn" class="mini-btn" onclick="togglePreview()">프리뷰 켜기</button>
+      </div>
     </div>
     <div class="cam-stage" onclick="togglePreview()">
       <img id="photoView" alt="">
@@ -1321,6 +1324,25 @@ function stopPreview() {
   document.getElementById("camIdle").style.display = "block";
   document.getElementById("camBadge").textContent = "대기 중";
   document.getElementById("previewToggleBtn").textContent = "프리뷰 켜기";
+}
+
+async function triggerFocus() {
+  const btn = document.getElementById("afFocusBtn");
+  const badge = document.getElementById("camBadge");
+  btn.disabled = true; btn.textContent = "초점 중...";
+  badge.textContent = "AF 초점 맞추는 중";
+  try {
+    const r = await fetch(apiUrl(`/api/glass/focus?host=${encodeURIComponent(cfg.host)}`), { cache: "no-store" });
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || "AF 실패");
+    badge.textContent = d.locked ? "초점 고정됨 (AF)" : `AF 완료 (0x${Number(d.fw_status || 0).toString(16)})`;
+    showToast(d.locked ? "초점을 맞췄습니다." : "AF 신호를 보냈습니다.");
+  } catch (e) {
+    badge.textContent = "AF 오류";
+    showToast(e.message || "초점 맞추기에 실패했습니다.", true);
+  } finally {
+    btn.disabled = false; btn.textContent = "초점 AF";
+  }
 }
 
 async function captureOnly() {
