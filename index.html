@@ -300,13 +300,13 @@
   .ctrl input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
 
   .quick-actions {
-    display: flex; justify-content: space-between; gap: 2px;
+    display: flex; justify-content: space-between; gap: 0;
     overflow-x: auto; scrollbar-width: none; margin: 0 0 20px; padding: 0;
   }
   .quick-actions::-webkit-scrollbar { display: none; }
   .qa {
     border: none; background: transparent; color: var(--ivory); padding: 0;
-    width: 48px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: 47px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; word-break: keep-all;
     font: inherit; font-size: 11px; line-height: 1.25; text-align: center; cursor: pointer;
   }
   .qa-ico {
@@ -440,7 +440,11 @@
     min-height: 32px; padding: 0 11px; border-radius: 8px;
     border: 1px solid var(--border); background: transparent; color: var(--gray);
     font-size: 12px; font-weight: 500; cursor: pointer;
+    white-space: nowrap; flex: none;
   }
+  body.m02s .no-m02s { display: none !important; }
+  body.m02s .ctrl-row { grid-template-columns: 1fr; }
+  body.m02s #homeMetrics { grid-template-columns: 1fr 1fr; }
   .mini-btn.on { border-color: var(--yellow); background: var(--yellow-soft); color: var(--yellow-ink); }
   .mini-btn:active { background: var(--surface-hover); }
 
@@ -604,7 +608,7 @@
 
           <div id="homeMetrics" class="device-metrics" style="display:none">
             <div class="metric-box"><small>배터리</small><strong id="homeBatVal">-</strong></div>
-            <div class="metric-box"><small>SD카드</small><strong id="homeSdVal">-</strong></div>
+            <div class="metric-box no-m02s"><small>SD카드</small><strong id="homeSdVal">-</strong></div>
             <div class="metric-box"><small>연결</small><strong id="homeConnVal">-</strong></div>
           </div>
 
@@ -622,7 +626,7 @@
             <span>음성 볼륨</span><span id="homeVolVal" class="ctrl-val">100%</span>
             <input id="homeVol" type="range" min="0" max="100" step="5" value="100" aria-label="음성 볼륨" oninput="onHomeVolInput(this)" onchange="onHomeVolChange(this)">
           </label>
-          <label class="ctrl">
+          <label class="ctrl no-m02s">
             <span id="homeResFill" class="ctrl-fill"></span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10V9h2M16 14v1h-2"/></svg>
             <span>카메라 화질</span><span id="homeResVal" class="ctrl-val">SVGA</span>
@@ -630,11 +634,30 @@
           </label>
         </div>
 
+        <!-- M02S 전용 기능 (M02S가 연결됐을 때만 보임) -->
+        <div id="m02sPanel" style="display:none;margin:0 0 18px">
+          <div class="section-label" style="display:flex;justify-content:space-between">
+            <span>M02S 안경</span><span id="m02sMedia" style="font-weight:400"></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="pill" style="justify-content:center;min-height:44px" onclick="m02sAction('photo')">안경에 사진 저장</button>
+            <button id="m02sAudioBtn" class="pill" style="justify-content:center;min-height:44px" onclick="m02sToggle('audio')">녹음 시작</button>
+            <button id="m02sVideoBtn" class="pill" style="justify-content:center;min-height:44px" onclick="m02sToggle('video')">녹화 시작</button>
+            <button class="pill" style="justify-content:center;min-height:44px" onclick="m02sAction('find')">안경 찾기</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px">
+            <span style="width:64px">음악 음량</span><input id="m02sMusic" type="range" min="0" max="16" style="flex:1;accent-color:#E8B800" onchange="m02sSetVolume()">
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px">
+            <span style="width:64px">통화 음량</span><input id="m02sCall" type="range" min="0" max="16" style="flex:1;accent-color:#E8B800" onchange="m02sSetVolume()">
+          </label>
+        </div>
+
         <!-- 빠른 실행 -->
         <div class="quick-actions" role="group" aria-label="빠른 실행">
-          <button class="qa primary" onclick="openCameraScreen(true)"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span>실시간 보기</span></button>
+          <button class="qa primary" onclick="openCameraScreen(true)"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span id="qaCamLbl">실시간 보기</span></button>
           <button class="qa" onclick="quickSnapFromHome()"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><span>사진 촬영</span></button>
-          <button class="qa" onclick="importPhotosFromHome()"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>사진 가져오기</span></button>
+          <button class="qa" onclick="importPhotosFromHome()"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>가져오기</span></button>
           <button class="qa" onclick="analyzeMode('scene')"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span>장면 설명</span></button>
           <button class="qa" onclick="analyzeMode('ocr')"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span><span>읽기·번역</span></button>
           <button class="qa" onclick="analyzeMode('object')"><span class="qa-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span><span>사물 인식</span></button>
@@ -820,7 +843,7 @@
             <div class="row-right"><svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
           </button>
 
-          <button class="list-row" onclick="openSettingsSub('camera')">
+          <button class="list-row no-m02s" onclick="openSettingsSub('camera')">
             <div class="row-left">
               <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               <span class="row-title">카메라 화질 · 반전 · 타임랩스</span>
@@ -915,9 +938,9 @@
       <button class="icon-btn" onclick="closeCameraScreen()" aria-label="닫기">
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      <span class="sub-title">실시간 카메라</span>
+      <span id="camTitle" class="sub-title">실시간 카메라</span>
       <div style="display:flex;gap:6px;align-items:center">
-        <button id="afFocusBtn" class="mini-btn" onclick="triggerFocus()">초점 AF</button>
+        <button id="afFocusBtn" class="mini-btn no-m02s" onclick="triggerFocus()">초점 AF</button>
         <button id="previewToggleBtn" class="mini-btn" onclick="togglePreview()">프리뷰 켜기</button>
       </div>
     </div>
@@ -927,11 +950,11 @@
       <div id="camIdle" class="cam-placeholder">화면을 탭하여 실시간 프리뷰를 시작하세요.</div>
       <div id="camBadge" class="cam-tag">대기 중</div>
     </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;background:var(--bg);border-top:1px solid var(--border);overflow-x:auto">
-      <button id="camWbBtn" class="mini-btn" onclick="cycleQuickWb()">WB: 자동</button>
-      <button class="mini-btn" onclick="stepQuickAe(-1)">AE-</button>
-      <span id="camAeLbl" style="font-size:11px;color:var(--gray);min-width:34px;text-align:center">AE 0</span>
-      <button class="mini-btn" onclick="stepQuickAe(1)">AE+</button>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;background:var(--bg);border-top:1px solid var(--border);overflow-x:auto;justify-content:safe center">
+      <button id="camWbBtn" class="mini-btn no-m02s" onclick="cycleQuickWb()">WB: 자동</button>
+      <button class="mini-btn no-m02s" onclick="stepQuickAe(-1)">AE-</button>
+      <span id="camAeLbl" class="no-m02s" style="font-size:11px;color:var(--gray);min-width:34px;text-align:center">AE 0</span>
+      <button class="mini-btn no-m02s" onclick="stepQuickAe(1)">AE+</button>
       <button id="camZoomBtn" class="mini-btn" onclick="cycleCamZoom()">1x</button>
       <button id="camGridBtn" class="mini-btn" onclick="toggleCamGrid()">격자</button>
       <button id="camTimerBtn" class="mini-btn" onclick="cycleCamTimer()">타이머</button>
@@ -1155,7 +1178,26 @@ const PROMPTS = {
   receipt: { label: "영수증 · 명함", text: "이 영수증 또는 명함의 상호, 금액, 연락처 등 핵심 정보를 한국어로 정리해 주세요." }
 };
 
+/* 링크로 브리지 주소 넘기기: https://…/?bridge=https://내맥.ts.net&host=m02s
+   아이폰에서 주소를 손으로 입력하지 않게 한다. 남의 링크로 엉뚱한 서버에 연결되지 않도록 한 번 물어본다. */
+function applyLinkParams() {
+  const q = new URLSearchParams(location.search);
+  const bridge = (q.get("bridge") || "").trim().replace(/\/+$/, "");
+  const host = (q.get("host") || "").trim();
+  if (!bridge && !host) return;
+  if (bridge) {
+    let ok = false;
+    try { ok = new URL(bridge).protocol === "https:"; } catch (e) {}
+    if (ok && (bridge === localStorage.getItem("hj_bridge") || confirm(`이 주소의 내 Mac에 연결할까요?\n${bridge}`))) {
+      localStorage.setItem("hj_bridge", bridge);
+    }
+  }
+  if (host) localStorage.setItem("hj_host", host);
+  history.replaceState(null, "", location.pathname);  // 주소창에 남기지 않는다
+}
+
 function loadConfig() {
+  applyLinkParams();
   const savedModel = localStorage.getItem("hj_model") || "gemini-3.5-flash-lite";
   const safeModel = savedModel.startsWith("gemini-2.") ? "gemini-3.5-flash-lite" : savedModel;
   return {
@@ -1173,6 +1215,12 @@ function loadConfig() {
 }
 
 let cfg = loadConfig();
+// Mac 서버에 Gemini 키가 저장돼 있으면 브라우저에 키가 없어도 AI 기능을 쓴다
+if (!cfg.apiKey || cfg.apiKey === "server") {
+  fetch(apiUrl("/api/key/status")).then(r => r.json()).then(d => {
+    if (d.gemini) { cfg.apiKey = "server"; cfg.provider = "gemini"; }
+  }).catch(() => {});
+}
 let currentTab = "home";
 let deviceState = null;       // null when offline (never stale!)
 let sdFiles = [];             // real files from /api/glass/sd/list
@@ -1267,7 +1315,21 @@ function switchPhotoSeg(seg) {
 /* ===========================================================================
    Device Status (Strictly Real API Values Only — Clear Stale State on Failure)
    =========================================================================== */
+/* M02S는 SD카드·실시간 영상·초점·화이트밸런스를 지원하지 않는다 */
+function isM02s() { return String(cfg.host || "").startsWith("m02s"); }
+function sdSaveText() { return isM02s() ? "저장" : "SD 저장"; }
+function applyDeviceUi() {
+  const m = isM02s();
+  document.body.classList.toggle("m02s", m);
+  document.getElementById("qaCamLbl").textContent = m ? "카메라" : "실시간 보기";
+  document.getElementById("sdSaveLbl").textContent = sdSaveText();
+  document.getElementById("segSd").textContent = m ? "저장한 사진" : "SD카드";
+  document.getElementById("camTitle").textContent = m ? "카메라" : "실시간 카메라";
+  if (m) document.getElementById("camIdle").textContent = "화면을 탭하면 안경으로 한 장 찍습니다.";
+}
+
 async function checkStatus(manual = false) {
+  applyDeviceUi();
   const dot = document.getElementById("homeDot");
   const hdrDot = document.getElementById("hdrDot");
   const hdrState = document.getElementById("hdrState");
@@ -1296,10 +1358,12 @@ async function checkStatus(manual = false) {
         document.getElementById("homeSdVal").textContent = `GATT ${d.gatt_services || 0}`;
         document.getElementById("homeConnVal").textContent = "BLE";
       }
+      showM02sPanel(ok);
       if (manual) showToast(ok ? "M02S 연결을 확인했습니다." : "M02S가 연결되어 있지 않습니다.", !ok);
       return;
     }
 
+    showM02sPanel(false);
     deviceState = d;
     nameEl.textContent = "HeyJune Glass";
     dot.className = "status-dot ok";
@@ -1322,6 +1386,7 @@ async function checkStatus(manual = false) {
     }
     if (manual) showToast("안경과 연결되었습니다.");
   } catch (e) {
+    showM02sPanel(false);
     deviceState = null;
     dot.className = "status-dot err";
     hdrDot.className = "status-dot err";
@@ -1332,6 +1397,71 @@ async function checkStatus(manual = false) {
     offlineEl.style.display = "flex";
     if (manual) showToast("안경에 연결할 수 없습니다.", true);
   }
+}
+
+/* M02S 전용 기능 */
+const m02sRunning = { audio: false, video: false };
+const M02S_DONE = {
+  photo: "안경에 사진을 저장했습니다.", find: "안경에서 소리가 납니다.",
+  audio_start: "녹음을 시작했습니다.", audio_stop: "녹음을 저장했습니다.",
+  video_start: "녹화를 시작했습니다.", video_stop: "녹화를 끝냈습니다."
+};
+
+function showM02sPanel(on) {
+  const panel = document.getElementById("m02sPanel");
+  const was = panel.style.display !== "none";
+  panel.style.display = on ? "block" : "none";
+  if (on && !was) loadM02sInfo();
+}
+
+async function loadM02sInfo() {
+  try {
+    const r = await fetch(apiUrl("/api/m02s/info"), { cache: "no-store" });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    document.getElementById("m02sMedia").textContent = `사진 ${d.media.photos} · 영상 ${d.media.videos} · 녹음 ${d.media.audios}`;
+    document.getElementById("m02sMusic").value = d.volume.music;
+    document.getElementById("m02sCall").value = d.volume.call;
+  } catch (e) {
+    document.getElementById("m02sMedia").textContent = "";
+  }
+}
+
+async function m02sPost(path, body) {
+  const r = await fetch(apiUrl(path), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok || d.error) throw new Error(d.error || "요청에 실패했습니다.");
+  return d;
+}
+
+async function m02sAction(action) {
+  try {
+    await m02sPost("/api/m02s/action", { action });
+    showToast(M02S_DONE[action]);
+    setTimeout(loadM02sInfo, 2500);
+    return true;
+  } catch (e) { showToast(e.message, true); return false; }
+}
+
+async function m02sToggle(kind) {
+  const start = !m02sRunning[kind];
+  if (!(await m02sAction(`${kind}_${start ? "start" : "stop"}`))) return;
+  m02sRunning[kind] = start;
+  const label = kind === "audio" ? "녹음" : "녹화";
+  const btn = document.getElementById(kind === "audio" ? "m02sAudioBtn" : "m02sVideoBtn");
+  btn.textContent = `${label} ${start ? "중지" : "시작"}`;
+  btn.classList.toggle("active", start);
+}
+
+async function m02sSetVolume() {
+  try {
+    const d = await m02sPost("/api/m02s/volume", {
+      music: +document.getElementById("m02sMusic").value,
+      call: +document.getElementById("m02sCall").value
+    });
+    document.getElementById("m02sMusic").value = d.music;
+    document.getElementById("m02sCall").value = d.call;
+  } catch (e) { showToast(e.message, true); }
 }
 
 function quickSnapFromHome() {
@@ -1439,9 +1569,9 @@ async function saveToSD() {
     lbl.textContent = "저장됨";
     showToast("SD카드에 저장했습니다.");
     loadSdGallery(false);
-    setTimeout(() => { lbl.textContent = "SD 저장"; }, 1800);
+    setTimeout(() => { lbl.textContent = sdSaveText(); }, 1800);
   } catch (e) {
-    lbl.textContent = "SD 저장";
+    lbl.textContent = sdSaveText();
     showToast(e.message || "SD카드 저장에 실패했습니다.", true);
   }
 }
@@ -1883,6 +2013,8 @@ function askText() {
 }
 
 async function askViaGlassMic() {
+  // M02S 마이크는 블루투스 오디오 입력이라 브라우저 음성 인식을 쓴다
+  if ((cfg.host || "").toLowerCase().startsWith("m02s")) { startVoiceAsk(); return; }
   if (!cfg.apiKey) {
     showToast("고급 설정에서 API 키를 먼저 입력해 주세요.", true);
     switchTab("settings");
