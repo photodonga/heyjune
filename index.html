@@ -669,9 +669,13 @@
     <section id="tab-photos" class="tab-page">
       <header class="page-header">
         <h1 class="page-title">갤러리</h1>
-        <button class="icon-btn subtle" onclick="loadSdGallery(true)" aria-label="새로고침">
-          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        </button>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button id="sdSelectBtn" class="mini-btn" onclick="toggleSdSelectMode()">선택</button>
+          <button id="sdBulkDelBtn" class="mini-btn" style="display:none;border-color:var(--danger);color:var(--danger)" onclick="confirmBulkDelete()">삭제 (0)</button>
+          <button class="icon-btn subtle" onclick="loadSdGallery(true)" aria-label="새로고침">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
       </header>
 
       <div class="seg-bar">
@@ -1430,6 +1434,53 @@ function formatFileDate(f) {
   return "안경 사진";
 }
 
+let sdSelectMode = false;
+let sdSelectedSet = new Set();
+
+function toggleSdSelectMode() {
+  sdSelectMode = !sdSelectMode;
+  sdSelectedSet.clear();
+  document.getElementById("sdSelectBtn").textContent = sdSelectMode ? "취소" : "선택";
+  document.getElementById("sdSelectBtn").classList.toggle("on", sdSelectMode);
+  updateBulkDelBtn();
+  renderSdGrid();
+}
+
+function updateBulkDelBtn() {
+  const b = document.getElementById("sdBulkDelBtn");
+  b.style.display = (sdSelectMode && sdSelectedSet.size > 0) ? "inline-flex" : "none";
+  b.textContent = `삭제 (${sdSelectedSet.size})`;
+}
+
+function onPhotoCellClick(fname) {
+  if (!sdSelectMode) { openPhotoViewer(fname); return; }
+  if (sdSelectedSet.has(fname)) sdSelectedSet.delete(fname);
+  else sdSelectedSet.add(fname);
+  updateBulkDelBtn();
+  renderSdGrid();
+}
+
+function confirmBulkDelete() {
+  const targets = Array.from(sdSelectedSet);
+  if (!targets.length) return;
+  document.getElementById("confirmTitle").textContent = `사진 ${targets.length}장을 삭제할까요?`;
+  document.getElementById("confirmDesc").textContent = "선택한 사진이 안경 SD카드에서 영구 삭제됩니다.";
+  document.getElementById("confirmOkBtn").onclick = async () => {
+    closeConfirmSheet();
+    let okCount = 0;
+    for (const f of targets) {
+      try {
+        const r = await fetch(apiUrl(`/api/glass/sd/delete?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(f)}`));
+        if (r.ok) okCount++;
+      } catch (e) {}
+    }
+    toggleSdSelectMode();
+    showToast(`사진 ${okCount}장을 삭제했습니다.`);
+    loadSdGallery(false);
+  };
+  document.getElementById("confirmSheet").classList.add("open");
+}
+
 function renderSdGrid() {
   const box = document.getElementById("sdContainer");
   if (!sdFiles.length) {
@@ -1447,7 +1498,11 @@ function renderSdGrid() {
     const cells = files.map(f => {
       const name = typeof f === "string" ? f : (f.name || "");
       const url = apiUrl(`/api/glass/sd/photo?host=${encodeURIComponent(cfg.host)}&f=${encodeURIComponent(name)}`);
-      return `<button class="photo-cell" onclick="openPhotoViewer('${escHtml(name)}')"><img src="${url}" loading="lazy" decoding="async" alt=""></button>`;
+      const checked = sdSelectMode && sdSelectedSet.has(name);
+      const badge = sdSelectMode
+        ? `<span style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:11px;border:2px solid #fff;background:${checked ? "var(--yellow)" : "rgba(0,0,0,.45)"};color:#000;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${checked ? "✓" : ""}</span>`
+        : "";
+      return `<button class="photo-cell" style="position:relative;${checked ? "outline:2px solid var(--yellow);outline-offset:-2px;" : ""}" onclick="onPhotoCellClick('${escHtml(name)}')"><img src="${url}" loading="lazy" decoding="async" alt="">${badge}</button>`;
     }).join("");
     html += `<div class="date-header"><strong>${escHtml(label)}</strong><span>${files.length}장</span></div><div class="photo-grid">${cells}</div>`;
   });
@@ -1914,6 +1969,23 @@ function openSettingsSub(section) {
           <label class="switch"><input id="subVflip" type="checkbox" ${cfg.vflip ? "checked" : ""}><span class="slider"></span></label>
         </div>
       </div>
+      <div class="section-label">노출 및 화이트밸런스</div>
+      <div class="group-list">
+        <div class="field-row">
+          <label>노출 밝기 (AE: <span id="subAeVal">${localStorage.getItem("hj_ae") || "0"}</span>)</label>
+          <input id="subAe" type="range" min="-2" max="2" step="1" value="${localStorage.getItem("hj_ae") || "0"}" style="width:100%" oninput="document.getElementById('subAeVal').textContent=this.value">
+        </div>
+        <div class="field-row">
+          <label>화이트밸런스</label>
+          <select id="subWb">
+            <option value="0" ${(localStorage.getItem("hj_wb") || "0") === "0" ? "selected" : ""}>자동 (Auto)</option>
+            <option value="1" ${localStorage.getItem("hj_wb") === "1" ? "selected" : ""}>맑음 (Sunny)</option>
+            <option value="2" ${localStorage.getItem("hj_wb") === "2" ? "selected" : ""}>흐림 (Cloudy)</option>
+            <option value="3" ${localStorage.getItem("hj_wb") === "3" ? "selected" : ""}>사무실 · 형광등 (Office)</option>
+            <option value="4" ${localStorage.getItem("hj_wb") === "4" ? "selected" : ""}>실내 · 전구 (Home)</option>
+          </select>
+        </div>
+      </div>
       <div class="section-label">저전력 SD 타임랩스</div>
       <div class="group-list">
         <div class="field-row">
@@ -2052,8 +2124,12 @@ async function saveCameraSettings() {
   cfg.res = document.getElementById("subRes").value;
   cfg.vflip = document.getElementById("subVflip").checked;
   cfg.timelapse = document.getElementById("subTimelapse").value;
+  const ae = document.getElementById("subAe") ? document.getElementById("subAe").value : "0";
+  const wb = document.getElementById("subWb") ? document.getElementById("subWb").value : "0";
+  localStorage.setItem("hj_ae", ae);
+  localStorage.setItem("hj_wb", wb);
   persistCfg();
-  try { await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}`)); } catch (e) {}
+  try { await fetch(apiUrl(`/api/glass/config?host=${encodeURIComponent(cfg.host)}&res=${cfg.res}&vflip=${cfg.vflip ? 1 : 0}&ae=${ae}&wb=${wb}`)); } catch (e) {}
   try { await fetch(apiUrl(`/api/glass/timelapse?host=${encodeURIComponent(cfg.host)}&sec=${cfg.timelapse}`)); } catch (e) {}
   showToast("카메라 설정을 저장했습니다.");
 }
